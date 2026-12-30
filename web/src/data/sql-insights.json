@@ -1,0 +1,99 @@
+[
+  {
+    "label": "Overall churn rate (%)",
+    "query": "-- 1. Overall churn rate (%)\nSELECT\n    ROUND(AVG(CASE WHEN Churn = 'Yes' THEN 1.0 ELSE 0.0 END) * 100, 2) AS churn_rate_pct\nFROM customers",
+    "rows": [
+      {
+        "churn_rate_pct": 26.54
+      }
+    ]
+  },
+  {
+    "label": "Churn rate by Contract",
+    "query": "-- 2. Churn rate by Contract, ordered descending\nSELECT\n    Contract,\n    ROUND(AVG(CASE WHEN Churn = 'Yes' THEN 1.0 ELSE 0.0 END) * 100, 2) AS churn_rate_pct\nFROM customers\nGROUP BY Contract\nORDER BY churn_rate_pct DESC",
+    "rows": [
+      {
+        "Contract": "Month-to-month",
+        "churn_rate_pct": 42.71
+      },
+      {
+        "Contract": "One year",
+        "churn_rate_pct": 11.27
+      },
+      {
+        "Contract": "Two year",
+        "churn_rate_pct": 2.83
+      }
+    ]
+  },
+  {
+    "label": "Churn rate by InternetService",
+    "query": "-- 3. Churn rate by InternetService\nSELECT\n    InternetService,\n    ROUND(AVG(CASE WHEN Churn = 'Yes' THEN 1.0 ELSE 0.0 END) * 100, 2) AS churn_rate_pct\nFROM customers\nGROUP BY InternetService\nORDER BY churn_rate_pct DESC",
+    "rows": [
+      {
+        "InternetService": "Fiber optic",
+        "churn_rate_pct": 41.89
+      },
+      {
+        "InternetService": "DSL",
+        "churn_rate_pct": 18.96
+      },
+      {
+        "InternetService": "No",
+        "churn_rate_pct": 7.4
+      }
+    ]
+  },
+  {
+    "label": "Average tenure and MonthlyCharges by Churn",
+    "query": "-- 4. Average tenure and MonthlyCharges grouped by Churn\nSELECT\n    Churn,\n    ROUND(AVG(tenure), 2) AS average_tenure,\n    ROUND(AVG(MonthlyCharges), 2) AS average_monthly_charges\nFROM customers\nGROUP BY Churn",
+    "rows": [
+      {
+        "Churn": "No",
+        "average_tenure": 37.57,
+        "average_monthly_charges": 61.27
+      },
+      {
+        "Churn": "Yes",
+        "average_tenure": 17.98,
+        "average_monthly_charges": 74.44
+      }
+    ]
+  },
+  {
+    "label": "Top 5 customer segments by Contract and InternetService",
+    "query": "-- 5. Top 5 customer segments (Contract + InternetService) by churn rate\nSELECT\n    Contract,\n    InternetService,\n    COUNT(*) AS customer_count,\n    ROUND(AVG(CASE WHEN Churn = 'Yes' THEN 1.0 ELSE 0.0 END) * 100, 2) AS churn_rate_pct\nFROM customers\nGROUP BY Contract, InternetService\nORDER BY churn_rate_pct DESC\nLIMIT 5",
+    "rows": [
+      {
+        "Contract": "Month-to-month",
+        "InternetService": "Fiber optic",
+        "customer_count": 2128,
+        "churn_rate_pct": 54.61
+      },
+      {
+        "Contract": "Month-to-month",
+        "InternetService": "DSL",
+        "customer_count": 1223,
+        "churn_rate_pct": 32.22
+      },
+      {
+        "Contract": "One year",
+        "InternetService": "Fiber optic",
+        "customer_count": 539,
+        "churn_rate_pct": 19.29
+      },
+      {
+        "Contract": "Month-to-month",
+        "InternetService": "No",
+        "customer_count": 524,
+        "churn_rate_pct": 18.89
+      },
+      {
+        "Contract": "One year",
+        "InternetService": "DSL",
+        "customer_count": 570,
+        "churn_rate_pct": 9.3
+      }
+    ]
+  }
+]
