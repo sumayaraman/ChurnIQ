@@ -5,15 +5,15 @@ interface StatCardProps {
   value: string;
   subtitle?: string;
   icon: LucideIcon;
-  accent?: "default" | "indigo" | "rose" | "teal" | "amber";
+  accent?: "neutral" | "emerald" | "rose" | "amber" | "slate";
 }
 
 const iconStyles: Record<NonNullable<StatCardProps["accent"]>, string> = {
-  default: "bg-slate-100 text-slate-700",
-  indigo: "bg-indigo-50 text-indigo-700",
-  rose: "bg-rose-50 text-rose-700",
-  teal: "bg-teal-50 text-teal-700",
-  amber: "bg-amber-50 text-amber-700",
+  neutral: "bg-[#f2f4f7] text-[#475467] border-[#eaecf0]",
+  emerald: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+  rose: "bg-rose-50 text-rose-600 border-rose-200/70",
+  amber: "bg-amber-50 text-amber-600 border-amber-200/70",
+  slate: "bg-[#f4f5f7] text-[#344054] border-[#eaecf0]",
 };
 
 export function StatCard({
@@ -21,29 +21,25 @@ export function StatCard({
   value,
   subtitle,
   icon: Icon,
-  accent = "default",
+  accent = "neutral",
 }: StatCardProps) {
   return (
     <div className="card-surface card-surface-hover p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-            {label}
-          </p>
-          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-            {value}
-          </p>
-          {subtitle && (
-            <p className="mt-1.5 text-xs text-slate-500">{subtitle}</p>
-          )}
-        </div>
+        <p className="text-[12.5px] font-medium text-[#667085]">{label}</p>
         <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconStyles[accent]}`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${iconStyles[accent]}`}
           aria-hidden="true"
         >
-          <Icon className="h-4.5 w-4.5" />
+          <Icon className="h-4 w-4" strokeWidth={1.8} />
         </div>
       </div>
+      <p className="tabular-nums mt-3 text-[26px] font-semibold tracking-[-0.025em] text-[#101828]">
+        {value}
+      </p>
+      {subtitle && (
+        <p className="mt-1.5 text-[12px] text-[#667085]">{subtitle}</p>
+      )}
     </div>
   );
 }

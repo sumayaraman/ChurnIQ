@@ -18,9 +18,9 @@ import {
   AlertTriangle,
   Database,
   DollarSign,
-  Filter,
   RotateCcw,
   ShieldCheck,
+  SlidersHorizontal,
   TrendingDown,
   UserMinus,
   Users,
@@ -33,13 +33,21 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatCurrency, formatNumber, formatPct } from "@/lib/format";
 import type { SqlInsight } from "@/types/churn";
 
-const COLORS = {
-  retained: "#0f766e",
-  churned: "#be123c",
-  indigo: "#4338ca",
-  navy: "#0f172a",
-  amber: "#b45309",
-  slate: "#64748b",
+const CHART_COLORS = {
+  retained: "#10b981",
+  churned: "#e11d48",
+  slateBar: "#94a3b8",
+  charcoal: "#334155",
+  grid: "#eaecf0",
+};
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #eaecf0",
+  borderRadius: "10px",
+  boxShadow: "0 10px 25px -8px rgba(16, 24, 40, 0.12)",
+  fontSize: "12px",
+  color: "#101828",
 };
 
 export function DashboardClient({
@@ -115,14 +123,12 @@ export function DashboardClient({
   }, [filtered]);
 
   const contractData = useMemo(() => {
-    const order = ["Month-to-month", "One year", "Two year"];
-    return order.map((key) => {
+    return ["Month-to-month", "One year", "Two year"].map((key) => {
       const subset = filtered.filter((c) => c.contract === key);
       const churned = subset.filter((c) => c.churn === "Yes").length;
       const retained = subset.length - churned;
       return {
         name: key,
-        total: subset.length,
         retained,
         churned,
         churnRate: subset.length
@@ -133,16 +139,11 @@ export function DashboardClient({
   }, [filtered]);
 
   const internetData = useMemo(() => {
-    const order = ["Fiber optic", "DSL", "No"];
-    return order.map((key) => {
+    return ["Fiber optic", "DSL", "No"].map((key) => {
       const subset = filtered.filter((c) => c.internet === key);
       const churned = subset.filter((c) => c.churn === "Yes").length;
-      const retained = subset.length - churned;
       return {
         name: key === "No" ? "No internet" : key,
-        total: subset.length,
-        retained,
-        churned,
         churnRate: subset.length
           ? Number(((churned / subset.length) * 100).toFixed(1))
           : 0,
@@ -151,20 +152,17 @@ export function DashboardClient({
   }, [filtered]);
 
   const paymentData = useMemo(() => {
-    const keys = [
+    return [
       "Electronic check",
       "Mailed check",
       "Bank transfer (automatic)",
       "Credit card (automatic)",
-    ];
-    return keys
+    ]
       .map((key) => {
         const subset = filtered.filter((c) => c.payment === key);
         const churned = subset.filter((c) => c.churn === "Yes").length;
         return {
           name: key.replace(" (automatic)", " (auto)"),
-          total: subset.length,
-          churned,
           churnRate: subset.length
             ? Number(((churned / subset.length) * 100).toFixed(1))
             : 0,
@@ -185,14 +183,10 @@ export function DashboardClient({
     return buckets.map((b) => {
       const subset = filtered.filter((c) => c.tenure >= b.min && c.tenure <= b.max);
       const churned = subset.filter((c) => c.churn === "Yes").length;
-      const retained = subset.length - churned;
       return {
         cohort: b.label,
-        Retained: retained,
+        Retained: subset.length - churned,
         Churned: churned,
-        churnRate: subset.length
-          ? Number(((churned / subset.length) * 100).toFixed(1))
-          : 0,
       };
     });
   }, [filtered]);
@@ -208,29 +202,30 @@ export function DashboardClient({
     return bands.map((b) => {
       const subset = filtered.filter(
         (c) =>
-          c.monthly >= b.min && (b.max === 150 ? c.monthly <= b.max : c.monthly < b.max)
+          c.monthly >= b.min &&
+          (b.max === 150 ? c.monthly <= b.max : c.monthly < b.max)
       );
       const churned = subset.filter((c) => c.churn === "Yes").length;
-      const retained = subset.length - churned;
       return {
         band: b.label,
-        Retained: retained,
+        Retained: subset.length - churned,
         Churned: churned,
       };
     });
   }, [filtered]);
 
   const pieData = [
-    { name: "Retained", value: metrics.retained, color: COLORS.retained },
-    { name: "Churned", value: metrics.churned, color: COLORS.churned },
+    { name: "Retained", value: metrics.retained, color: CHART_COLORS.retained },
+    { name: "Churned", value: metrics.churned, color: CHART_COLORS.churned },
   ];
 
-  const hasFilters =
-    contractFilter !== "All" ||
-    internetFilter !== "All" ||
-    paymentFilter !== "All" ||
-    genderFilter !== "All" ||
-    maxTenure < 72;
+  const activeFilterCount = [
+    contractFilter !== "All",
+    internetFilter !== "All",
+    paymentFilter !== "All",
+    genderFilter !== "All",
+    maxTenure < 72,
+  ].filter(Boolean).length;
 
   const resetFilters = () => {
     setContractFilter("All");
@@ -245,42 +240,43 @@ export function DashboardClient({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
+        eyebrow="Overview"
         title="Analytics Dashboard"
         description="Explore verified customer churn patterns across contract types, tenure cohorts, payment methods, and monthly spend."
         badge={
-          <Badge variant="indigo">
+          <Badge variant="emerald">
             {loading
-              ? "Loading records..."
+              ? "Loading…"
               : `${formatNumber(metrics.total)} / ${formatNumber(customers.length)} customers`}
           </Badge>
         }
         actions={
-          hasFilters ? (
+          activeFilterCount > 0 ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="btn-secondary px-3 py-2 text-[12px]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset filters
+              Reset ({activeFilterCount})
             </button>
           ) : undefined
         }
       />
 
-      {/* Interactive Filters Bar */}
-      <section aria-label="Dashboard filters" className="card-surface p-4">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
-          <Filter className="h-3.5 w-3.5 text-indigo-600" />
-          Segment Filters
+      {/* Minimal Filter Strip */}
+      <section aria-label="Dashboard filters" className="card-surface p-5">
+        <div className="mb-3.5 flex items-center gap-2 text-[12px] font-semibold text-[#344054]">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
+          <span>Segment Filters</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label
               htmlFor="f-contract"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
               Contract Type
             </label>
@@ -288,7 +284,7 @@ export function DashboardClient({
               id="f-contract"
               value={contractFilter}
               onChange={(e) => setContractFilter(e.target.value)}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All contracts</option>
               <option value="Month-to-month">Month-to-month</option>
@@ -299,7 +295,7 @@ export function DashboardClient({
           <div>
             <label
               htmlFor="f-internet"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
               Internet Service
             </label>
@@ -307,7 +303,7 @@ export function DashboardClient({
               id="f-internet"
               value={internetFilter}
               onChange={(e) => setInternetFilter(e.target.value)}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All services</option>
               <option value="Fiber optic">Fiber optic</option>
@@ -318,7 +314,7 @@ export function DashboardClient({
           <div>
             <label
               htmlFor="f-payment"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
               Payment Method
             </label>
@@ -326,7 +322,7 @@ export function DashboardClient({
               id="f-payment"
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All methods</option>
               <option value="Electronic check">Electronic check</option>
@@ -342,7 +338,7 @@ export function DashboardClient({
           <div>
             <label
               htmlFor="f-gender"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
               Gender
             </label>
@@ -350,7 +346,7 @@ export function DashboardClient({
               id="f-gender"
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value)}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All genders</option>
               <option value="Female">Female</option>
@@ -358,9 +354,11 @@ export function DashboardClient({
             </select>
           </div>
           <div>
-            <div className="mb-1 flex items-center justify-between text-xs font-medium text-slate-600">
-              <label htmlFor="f-tenure">Max Tenure</label>
-              <span className="tabular-nums font-semibold text-indigo-700">
+            <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
+              <label htmlFor="f-tenure" className="font-medium text-[#667085]">
+                Max Tenure
+              </label>
+              <span className="tabular-nums font-semibold text-emerald-700">
                 0–{maxTenure} mo
               </span>
             </div>
@@ -371,7 +369,7 @@ export function DashboardClient({
               max={72}
               value={maxTenure}
               onChange={(e) => setMaxTenure(Number(e.target.value))}
-              className="mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-indigo-600"
+              className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#e4e7ec] accent-emerald-600"
             />
           </div>
         </div>
@@ -384,24 +382,30 @@ export function DashboardClient({
           description={error}
         />
       ) : loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="card-surface h-28 animate-pulse bg-slate-100/70"
-            />
-          ))}
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className="card-surface h-[126px] animate-pulse bg-[#f4f5f7]"
+              />
+            ))}
+          </div>
+          <div className="grid gap-5 lg:grid-cols-12">
+            <div className="card-surface h-80 animate-pulse bg-[#f4f5f7] lg:col-span-8" />
+            <div className="card-surface h-80 animate-pulse bg-[#f4f5f7] lg:col-span-4" />
+          </div>
         </div>
       ) : metrics.total === 0 ? (
         <EmptyState
           icon={Users}
           title="No customers match these filters"
-          description="Try broadening your contract, service, payment, or tenure range filter to view metrics."
+          description="Try broadening your contract, service, payment, or tenure range filter to inspect customer metrics."
           action={
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+              className="btn-primary px-4 py-2 text-[12.5px]"
             >
               Reset all filters
             </button>
@@ -409,115 +413,112 @@ export function DashboardClient({
         />
       ) : (
         <>
-          {/* KPI Row */}
+          {/* 5 KPI Cards */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <StatCard
               label="Total Customers"
               value={formatNumber(metrics.total)}
-              subtitle={`Avg tenure ${metrics.avgTenure.toFixed(1)} months`}
+              subtitle={`Avg tenure ${metrics.avgTenure.toFixed(1)} mo`}
               icon={Users}
-              accent="indigo"
+              accent="neutral"
             />
             <StatCard
               label="Churned Customers"
               value={formatNumber(metrics.churned)}
-              subtitle={`${formatCurrency(metrics.revAtRisk, 0)} / mo lost`}
+              subtitle={`${formatCurrency(metrics.revAtRisk, 0)} / mo at risk`}
               icon={UserMinus}
               accent="rose"
             />
             <StatCard
               label="Retention Rate"
               value={formatPct(metrics.retentionRate)}
-              subtitle={`${formatNumber(metrics.retained)} active accounts`}
+              subtitle={`${formatNumber(metrics.retained)} retained`}
               icon={ShieldCheck}
-              accent="teal"
+              accent="emerald"
             />
             <StatCard
               label="Churn Rate"
               value={formatPct(metrics.churnRate)}
-              subtitle="Dataset baseline: 26.5%"
+              subtitle="Baseline: 26.5%"
               icon={TrendingDown}
               accent="amber"
             />
             <StatCard
-              label="Avg Monthly Charges"
+              label="Avg Monthly Charge"
               value={formatCurrency(metrics.avgMonthly)}
-              subtitle="Per subscriber / month"
+              subtitle="Per active subscriber"
               icon={DollarSign}
-              accent="default"
+              accent="slate"
             />
           </div>
 
-          {/* Row 1: Contract & Overall Churn Share */}
+          {/* Row 1: Contract Distribution + Donut Share */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="card-surface p-5 lg:col-span-8">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Customer Distribution &amp; Churn by Contract Type
+            <div className="card-surface p-6 lg:col-span-8">
+              <div className="mb-5">
+                <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#101828]">
+                  Customer Distribution by Contract Type
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Month-to-month contracts drive the majority of total churn volume.
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Retained vs. churned volume across contract commitments.
                 </p>
               </div>
-              <div className="h-72 w-full">
+              <div className="h-[290px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={contractData} barGap={6}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={CHART_COLORS.grid}
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "#475569", fontSize: 12 }}
-                      axisLine={{ stroke: "#cbd5e1" }}
+                      tick={{ fill: "#475467", fontSize: 12 }}
+                      axisLine={{ stroke: "#eaecf0" }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: "#64748b", fontSize: 12 }}
+                      tick={{ fill: "#667085", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
                     <Bar
                       dataKey="retained"
                       name="Retained"
-                      fill={COLORS.retained}
-                      radius={[4, 4, 0, 0]}
+                      fill={CHART_COLORS.retained}
+                      radius={[6, 6, 0, 0]}
                     />
                     <Bar
                       dataKey="churned"
                       name="Churned"
-                      fill={COLORS.churned}
-                      radius={[4, 4, 0, 0]}
+                      fill={CHART_COLORS.churned}
+                      radius={[6, 6, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="card-surface flex flex-col p-5 lg:col-span-4">
+            <div className="card-surface flex flex-col p-6 lg:col-span-4">
               <div className="mb-2">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#101828]">
                   Churn Share
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Active vs. churned proportion
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Active vs. churned split
                 </p>
               </div>
-              <div className="relative flex-1 min-h-[240px]">
+              <div className="relative min-h-[230px] flex-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={pieData}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius={62}
-                      outerRadius={90}
+                      innerRadius={64}
+                      outerRadius={92}
                       paddingAngle={2}
                       stroke="none"
                     >
@@ -527,36 +528,31 @@ export function DashboardClient({
                     </Pie>
                     <Tooltip
                       formatter={(val: number) => formatNumber(val)}
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="tabular-nums text-2xl font-semibold text-slate-900">
+                  <span className="tabular-nums text-[26px] font-semibold tracking-[-0.03em] text-[#101828]">
                     {formatPct(metrics.churnRate)}
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-[#667085]">
                     Churn Rate
                   </span>
                 </div>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
+              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#f2f4f7] pt-3.5 text-[12px]">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-teal-700" />
-                  <span className="text-slate-600">Retained</span>
-                  <span className="tabular-nums ml-auto font-semibold text-slate-900">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  <span className="text-[#667085]">Retained</span>
+                  <span className="tabular-nums ml-auto font-semibold text-[#101828]">
                     {formatNumber(metrics.retained)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-700" />
-                  <span className="text-slate-600">Churned</span>
-                  <span className="tabular-nums ml-auto font-semibold text-slate-900">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                  <span className="text-[#667085]">Churned</span>
+                  <span className="tabular-nums ml-auto font-semibold text-[#101828]">
                     {formatNumber(metrics.churned)}
                   </span>
                 </div>
@@ -564,100 +560,93 @@ export function DashboardClient({
             </div>
           </div>
 
-          {/* Row 2: Tenure Cohort & Monthly Charges */}
+          {/* Row 2: Tenure & Monthly Charges */}
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="card-surface p-5">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Churn Distribution by Tenure Cohort
+            <div className="card-surface p-6">
+              <div className="mb-5">
+                <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#101828]">
+                  Churn Distribution by Tenure
                 </h2>
-                <p className="text-xs text-slate-500">
-                  First-year subscribers (0–12 months) exhibit peak churn risk.
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Early-tenure subscribers (0–12 months) show the highest churn.
                 </p>
               </div>
-              <div className="h-72 w-full">
+              <div className="h-[275px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={tenureData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={CHART_COLORS.grid}
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="cohort"
-                      tick={{ fill: "#475569", fontSize: 12 }}
-                      axisLine={{ stroke: "#cbd5e1" }}
+                      tick={{ fill: "#475467", fontSize: 12 }}
+                      axisLine={{ stroke: "#eaecf0" }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: "#64748b", fontSize: 12 }}
+                      tick={{ fill: "#667085", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
                     <Bar
                       dataKey="Retained"
                       stackId="a"
-                      fill={COLORS.indigo}
-                      radius={[0, 0, 0, 0]}
+                      fill="#cbd5e1"
                     />
                     <Bar
                       dataKey="Churned"
                       stackId="a"
-                      fill={COLORS.churned}
-                      radius={[4, 4, 0, 0]}
+                      fill={CHART_COLORS.churned}
+                      radius={[6, 6, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="card-surface p-5">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-slate-900">
+            <div className="card-surface p-6">
+              <div className="mb-5">
+                <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#101828]">
                   Monthly Charges Overview
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Churn concentrates in higher monthly spend bands ($75–$120).
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Churn concentrates in higher monthly charge bands ($75–$120).
                 </p>
               </div>
-              <div className="h-72 w-full">
+              <div className="h-[275px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthlyChargesData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={CHART_COLORS.grid}
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="band"
-                      tick={{ fill: "#475569", fontSize: 12 }}
-                      axisLine={{ stroke: "#cbd5e1" }}
+                      tick={{ fill: "#475467", fontSize: 12 }}
+                      axisLine={{ stroke: "#eaecf0" }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: "#64748b", fontSize: 12 }}
+                      tick={{ fill: "#667085", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
                     <Bar
                       dataKey="Retained"
-                      fill={COLORS.slate}
-                      radius={[4, 4, 0, 0]}
+                      fill={CHART_COLORS.slateBar}
+                      radius={[6, 6, 0, 0]}
                     />
                     <Bar
                       dataKey="Churned"
-                      fill={COLORS.churned}
-                      radius={[4, 4, 0, 0]}
+                      fill={CHART_COLORS.churned}
+                      radius={[6, 6, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -667,53 +656,58 @@ export function DashboardClient({
 
           {/* Row 3: Payment Method & Internet Service */}
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="card-surface p-5">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Churn Rate by Payment Method
+            <div className="card-surface p-6">
+              <div className="mb-5">
+                <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#101828]">
+                  Payment Method Analysis
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Electronic check payers churn significantly above auto-pay methods.
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Churn rate (%) by billing method — electronic check leads.
                 </p>
               </div>
-              <div className="h-72 w-full">
+              <div className="h-[275px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={paymentData}
                     layout="vertical"
-                    margin={{ left: 16, right: 24 }}
+                    margin={{ left: 10, right: 20 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={CHART_COLORS.grid}
+                      horizontal={false}
+                    />
                     <XAxis
                       type="number"
                       domain={[0, 60]}
                       tickFormatter={(v) => `${v}%`}
-                      tick={{ fill: "#64748b", fontSize: 12 }}
-                      axisLine={{ stroke: "#cbd5e1" }}
+                      tick={{ fill: "#667085", fontSize: 12 }}
+                      axisLine={{ stroke: "#eaecf0" }}
                       tickLine={false}
                     />
                     <YAxis
                       type="category"
                       dataKey="name"
-                      width={135}
-                      tick={{ fill: "#334155", fontSize: 11.5 }}
+                      width={138}
+                      tick={{ fill: "#344054", fontSize: 11.5 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       formatter={(val: number) => [`${val.toFixed(1)}%`, "Churn Rate"]}
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="churnRate" radius={[0, 4, 4, 0]}>
+                    <Bar dataKey="churnRate" radius={[0, 6, 6, 0]} maxBarSize={28}>
                       {paymentData.map((entry) => (
                         <Cell
                           key={entry.name}
-                          fill={entry.churnRate >= 35 ? COLORS.churned : COLORS.indigo}
+                          fill={
+                            entry.churnRate >= 35
+                              ? CHART_COLORS.churned
+                              : entry.churnRate >= 18
+                              ? CHART_COLORS.slateBar
+                              : CHART_COLORS.retained
+                          }
                         />
                       ))}
                     </Bar>
@@ -722,51 +716,50 @@ export function DashboardClient({
               </div>
             </div>
 
-            <div className="card-surface p-5">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Churn Rate by Internet Service
+            <div className="card-surface p-6">
+              <div className="mb-5">
+                <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#101828]">
+                  Internet Service Analysis
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Fiber optic accounts show elevated churn compared to DSL and phone-only.
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Churn rate (%) by connectivity tier.
                 </p>
               </div>
-              <div className="h-72 w-full">
+              <div className="h-[275px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={internetData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={CHART_COLORS.grid}
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "#475569", fontSize: 12 }}
-                      axisLine={{ stroke: "#cbd5e1" }}
+                      tick={{ fill: "#475467", fontSize: 12 }}
+                      axisLine={{ stroke: "#eaecf0" }}
                       tickLine={false}
                     />
                     <YAxis
                       domain={[0, 60]}
                       tickFormatter={(v) => `${v}%`}
-                      tick={{ fill: "#64748b", fontSize: 12 }}
+                      tick={{ fill: "#667085", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       formatter={(val: number) => [`${val.toFixed(1)}%`, "Churn Rate"]}
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="churnRate" radius={[4, 4, 0, 0]} maxBarSize={68}>
+                    <Bar dataKey="churnRate" radius={[6, 6, 0, 0]} maxBarSize={68}>
                       {internetData.map((entry) => (
                         <Cell
                           key={entry.name}
                           fill={
                             entry.churnRate >= 35
-                              ? COLORS.churned
+                              ? CHART_COLORS.churned
                               : entry.churnRate >= 15
-                              ? COLORS.indigo
-                              : COLORS.retained
+                              ? CHART_COLORS.charcoal
+                              : CHART_COLORS.retained
                           }
                         />
                       ))}
@@ -777,26 +770,22 @@ export function DashboardClient({
             </div>
           </div>
 
-          {/* SQLite Verified Segment Query Table */}
+          {/* SQLite Segment Table */}
           {segmentInsight && (
             <section className="card-surface overflow-hidden">
-              <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <div className="flex flex-col gap-3 border-b border-[#eaecf0] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#eaecf0] bg-[#f9fafb] text-[#475467]">
                     <Database className="h-4 w-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-slate-900">
-                      Highest-Risk Segments (SQLite Verified Query)
+                    <h2 className="text-[14.5px] font-semibold text-[#101828]">
+                      Highest-Risk Segments (SQLite Verified)
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Executed directly against{" "}
-                      <code className="font-mono text-[11px] text-slate-700">
+                    <p className="text-[12px] text-[#667085]">
+                      Executed against{" "}
+                      <code className="font-mono text-[11px] text-[#344054]">
                         data/churn.db
-                      </code>{" "}
-                      via{" "}
-                      <code className="font-mono text-[11px] text-slate-700">
-                        sql/churn_analysis.sql
                       </code>
                     </p>
                   </div>
@@ -804,14 +793,14 @@ export function DashboardClient({
                 <button
                   type="button"
                   onClick={() => setShowSql((s) => !s)}
-                  className="self-start rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:self-auto"
+                  className="btn-secondary self-start px-3 py-1.5 text-[12px] sm:self-auto"
                 >
-                  {showSql ? "Hide SQL query" : "View SQL query"}
+                  {showSql ? "Hide SQL" : "View SQL query"}
                 </button>
               </div>
 
               {showSql && (
-                <pre className="overflow-x-auto border-b border-slate-200 bg-slate-900 px-5 py-3.5 text-xs text-slate-200">
+                <pre className="overflow-x-auto border-b border-[#eaecf0] bg-[#f9fafb] px-6 py-4 font-mono text-[12px] leading-relaxed text-[#344054]">
                   {segmentInsight.query}
                 </pre>
               )}
@@ -822,44 +811,51 @@ export function DashboardClient({
                 aria-label="Top 5 high-risk customer segments"
                 className="responsive-table-wrapper"
               >
-                <table className="responsive-table stack-mobile text-sm">
+                <table className="responsive-table stack-mobile text-[13.5px]">
                   <thead>
-                    <tr className="border-b border-slate-200 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                      <th className="px-5 py-3">Contract</th>
-                      <th className="px-5 py-3">Internet Service</th>
-                      <th className="px-5 py-3 text-right">Customers</th>
-                      <th className="px-5 py-3 text-right">Churn Rate</th>
+                    <tr className="border-b border-[#eaecf0] text-left text-[11px] font-semibold tracking-[0.06em] text-[#667085] uppercase">
+                      <th className="px-6 py-3">Contract</th>
+                      <th className="px-6 py-3">Internet Service</th>
+                      <th className="px-6 py-3 text-right">Customers</th>
+                      <th className="px-6 py-3 text-right">Churn Rate</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#f2f4f7]">
                     {segmentInsight.rows.map((row, idx) => {
                       const rate = Number(row.churn_rate_pct);
                       return (
-                        <tr key={idx} className="hover:bg-slate-50/70">
+                        <tr
+                          key={idx}
+                          className="transition-colors hover:bg-[#fafafa]"
+                        >
                           <th
                             scope="row"
                             data-label="Contract"
-                            className="px-5 py-3 font-medium text-slate-900"
+                            className="px-6 py-3.5 font-medium text-[#101828]"
                           >
                             {String(row.Contract)}
                           </th>
                           <td
                             data-label="Internet Service"
-                            className="px-5 py-3 text-slate-600"
+                            className="px-6 py-3.5 text-[#475467]"
                           >
                             {String(row.InternetService)}
                           </td>
                           <td
                             data-label="Customers"
-                            className="tabular-nums px-5 py-3 text-right text-slate-700"
+                            className="tabular-nums px-6 py-3.5 text-right text-[#344054]"
                           >
                             {formatNumber(Number(row.customer_count))}
                           </td>
                           <td
                             data-label="Churn Rate"
-                            className="tabular-nums px-5 py-3 text-right"
+                            className="tabular-nums px-6 py-3.5 text-right"
                           >
-                            <Badge variant={rate >= 40 ? "high" : rate >= 20 ? "medium" : "low"}>
+                            <Badge
+                              variant={
+                                rate >= 40 ? "high" : rate >= 20 ? "medium" : "low"
+                              }
+                            >
                               {rate.toFixed(1)}%
                             </Badge>
                           </td>

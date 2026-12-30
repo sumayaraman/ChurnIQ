@@ -19,10 +19,41 @@ import { Badge } from "@/components/ui/Badge";
 import { formatCurrency, formatRatioPct } from "@/lib/format";
 import type { ShapDataPayload } from "@/types/churn";
 
+const TOOLTIP_STYLE = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #eaecf0",
+  borderRadius: "10px",
+  boxShadow: "0 10px 25px -8px rgba(16, 24, 40, 0.12)",
+  fontSize: "12px",
+  color: "#101828",
+};
+
+function SingleLineYAxisTick({
+  x = 0,
+  y = 0,
+  payload,
+}: {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+}) {
+  return (
+    <text
+      x={Number(x) - 6}
+      y={Number(y)}
+      dy={4}
+      textAnchor="end"
+      fill="#344054"
+      fontSize={11}
+    >
+      {payload?.value ?? ""}
+    </text>
+  );
+}
+
 function valueToColor(normVal: number): string {
-  // Smooth indigo-blue (low) to crimson-rose (high) matching SHAP convention
   if (normVal < 0.35) return "#3b82f6";
-  if (normVal < 0.65) return "#7c3aed";
+  if (normVal < 0.65) return "#94a3b8";
   return "#e11d48";
 }
 
@@ -36,22 +67,16 @@ export function ExplainabilityClient({
   );
 
   const globalTop = shapData.globalImportance.slice(0, 12).map((item) => ({
-    name: item.label.length > 26 ? `${item.label.slice(0, 24)}…` : item.label,
-    fullLabel: item.label,
+    name: item.label,
     value: item.meanAbsShap,
-    direction: item.direction,
-    coef: item.coefficient,
   }));
 
   const example = shapData.individualExample;
   const waterfallData = example.waterfall.map((w) => ({
-    name: w.label.length > 24 ? `${w.label.slice(0, 22)}…` : w.label,
-    fullLabel: w.label,
+    name: w.label,
     shapValue: w.shapValue,
-    encodedValue: w.encodedValue,
   }));
 
-  // Compute global x range for beeswarm plot
   const allShapVals = shapData.summaryBeeswarm.flatMap((f) =>
     f.points.map((p) => p.shap)
   );
@@ -60,39 +85,40 @@ export function ExplainabilityClient({
   const span = maxShap - minShap || 1;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
+        eyebrow="Interpretability"
         title="Explainable AI (SHAP)"
-        description={`Understand why the model flags churn risk using verified SHAP attributions computed on ${shapData.sampleCount} test customers (${shapData.backgroundCount} background samples).`}
+        description={`Verified feature attributions computed across ${shapData.sampleCount} test customers using ${shapData.backgroundCount} background samples.`}
         badge={
-          <Badge variant="indigo">
+          <Badge variant="emerald">
             <Sparkles className="h-3.5 w-3.5" />
             Base prob: {formatRatioPct(shapData.baseValue)}
           </Badge>
         }
         actions={
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-[#eaecf0] bg-[#f4f5f7] p-0.5 text-[12px]">
             <button
               type="button"
               onClick={() => setViewMode("interactive")}
-              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+              className={`rounded-md px-3 py-1.5 font-medium transition-all ${
                 viewMode === "interactive"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-[#101828] shadow-[0_1px_2px_rgba(16,24,40,0.06)]"
+                  : "text-[#667085] hover:text-[#101828]"
               }`}
             >
-              Interactive Charts
+              Interactive
             </button>
             <button
               type="button"
               onClick={() => setViewMode("original")}
-              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+              className={`rounded-md px-3 py-1.5 font-medium transition-all ${
                 viewMode === "original"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-[#101828] shadow-[0_1px_2px_rgba(16,24,40,0.06)]"
+                  : "text-[#667085] hover:text-[#101828]"
               }`}
             >
-              Original SHAP PNGs
+              Original PNGs
             </button>
           </div>
         }
@@ -100,15 +126,17 @@ export function ExplainabilityClient({
 
       {viewMode === "original" ? (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="card-surface p-5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Original Global SHAP Summary Plot
+          <div className="card-surface p-6">
+            <h2 className="text-[15px] font-semibold text-[#101828]">
+              Original Global SHAP Summary
             </h2>
-            <p className="mb-3 text-xs text-slate-500">
-              Unmodified output saved by{" "}
-              <code className="font-mono text-[11px]">src/explainability.py</code>
+            <p className="mt-0.5 mb-4 text-[12px] text-[#667085]">
+              Saved directly by{" "}
+              <code className="font-mono text-[11px] text-[#344054]">
+                src/explainability.py
+              </code>
             </p>
-            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white p-2">
+            <div className="overflow-hidden rounded-xl border border-[#eaecf0] bg-white p-3">
               <Image
                 src="/images/shap_summary.png"
                 alt="Global SHAP summary plot from original ChurnIQ project"
@@ -118,15 +146,15 @@ export function ExplainabilityClient({
               />
             </div>
           </div>
-          <div className="card-surface p-5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Original Individual Waterfall Explanation
+          <div className="card-surface p-6">
+            <h2 className="text-[15px] font-semibold text-[#101828]">
+              Original Individual Waterfall
             </h2>
-            <p className="mb-3 text-xs text-slate-500">
+            <p className="mt-0.5 mb-4 text-[12px] text-[#667085]">
               Customer <span className="font-mono">{example.customerID}</span> (
-              {formatRatioPct(example.predictedProb)} churn probability)
+              {formatRatioPct(example.predictedProb)} probability)
             </p>
-            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white p-2">
+            <div className="overflow-hidden rounded-xl border border-[#eaecf0] bg-white p-3">
               <Image
                 src="/images/shap_individual_example.png"
                 alt="Individual SHAP waterfall explanation from original ChurnIQ project"
@@ -139,110 +167,106 @@ export function ExplainabilityClient({
         </div>
       ) : (
         <>
-          {/* Global Importance Bar Chart */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="card-surface p-5 lg:col-span-6">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Global Feature Importance (Mean |SHAP|)
+            {/* Global Importance Bar Chart */}
+            <div className="card-surface min-w-0 p-6 lg:col-span-6">
+              <div className="mb-5">
+                <h2 className="text-[15.5px] font-semibold text-[#101828]">
+                  Global Feature Importance
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Average absolute impact on predicted churn probability across{" "}
-                  {shapData.sampleCount} test accounts.
+                <p className="mt-0.5 text-[12px] text-[#667085]">
+                  Mean absolute SHAP impact across {shapData.sampleCount} test
+                  customers.
                 </p>
               </div>
-              <div className="h-[390px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={globalTop}
-                    layout="vertical"
-                    margin={{ left: 10, right: 20 }}
-                  >
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#e2e8f0"
-                      horizontal={false}
-                    />
-                    <XAxis
-                      type="number"
-                      tick={{ fill: "#64748b", fontSize: 11 }}
-                      axisLine={{ stroke: "#cbd5e1" }}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={155}
-                      tick={{ fill: "#334155", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
+              <div className="max-w-full overflow-x-auto">
+                <div className="h-[390px] w-full min-w-[420px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={globalTop}
+                      layout="vertical"
+                      margin={{ left: 8, right: 20 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#eaecf0"
+                        horizontal={false}
+                      />
+                      <XAxis
+                        type="number"
+                        tick={{ fill: "#667085", fontSize: 11 }}
+                        axisLine={{ stroke: "#eaecf0" }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="name"
+                        width={176}
+                        tick={<SingleLineYAxisTick />}
+                        axisLine={false}
+                        tickLine={false}
+                      />
                     <Tooltip
                       formatter={(val: number) => [val.toFixed(4), "Mean |SHAP|"]}
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="value" fill="#4338ca" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="value" fill="#059669" radius={[0, 5, 5, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              </div>
             </div>
 
-            {/* Interactive Beeswarm Summary Plot */}
-            <div className="card-surface p-5 lg:col-span-6">
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+            {/* Beeswarm Distribution */}
+            <div className="card-surface min-w-0 p-6 lg:col-span-6">
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-[15.5px] font-semibold text-[#101828]">
                     SHAP Summary Beeswarm
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Each dot is a test customer; color shows low vs. high feature
-                    value.
+                  <p className="mt-0.5 text-[12px] text-[#667085]">
+                    Each dot is a test customer; color reflects feature value.
                   </p>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-medium text-slate-500">
+                <div className="flex items-center gap-2.5 text-[10.5px] font-medium text-[#667085]">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2 w-2 rounded-full bg-blue-500" />
                     Low
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-violet-600" />
+                    <span className="h-2 w-2 rounded-full bg-slate-400" />
                     Mid
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-rose-600" />
+                    <span className="h-2 w-2 rounded-full bg-rose-500" />
                     High
                   </span>
                 </div>
               </div>
 
-              <div className="relative space-y-2.5 pt-2">
+              <div className="space-y-3 pt-1">
                 {shapData.summaryBeeswarm.map((feat) => {
                   const zeroPct = ((0 - minShap) / span) * 100;
                   return (
                     <div
                       key={feat.feature}
-                      className="grid grid-cols-12 items-center gap-2"
+                      className="grid grid-cols-12 items-center gap-2.5"
                     >
                       <span
-                        className="col-span-5 truncate text-[11px] font-medium text-slate-700"
+                        className="col-span-5 truncate text-[11.5px] font-medium text-[#344054]"
                         title={feat.label}
                       >
                         {feat.label}
                       </span>
-                      <div className="relative col-span-7 h-6 rounded bg-slate-50/80">
+                      <div className="relative col-span-7 h-6 rounded-md bg-[#f9fafb]">
                         <div
-                          className="absolute top-0 bottom-0 w-px bg-slate-300"
+                          className="absolute top-0 bottom-0 w-px bg-[#d0d5dd]"
                           style={{ left: `${zeroPct}%` }}
                         />
                         {feat.points.map((pt, idx) => {
                           const leftPct = Math.max(
-                            1,
-                            Math.min(99, ((pt.shap - minShap) / span) * 100)
+                            2,
+                            Math.min(98, ((pt.shap - minShap) / span) * 100)
                           );
                           const topPct = 50 + pt.jitter * 100;
                           return (
@@ -262,7 +286,7 @@ export function ExplainabilityClient({
                     </div>
                   );
                 })}
-                <div className="grid grid-cols-12 gap-2 pt-1 text-[10px] text-slate-400">
+                <div className="grid grid-cols-12 gap-2.5 pt-1 text-[10.5px] text-[#98a2b3]">
                   <span className="col-span-5" />
                   <div className="col-span-7 flex justify-between font-mono tabular-nums">
                     <span>{minShap.toFixed(2)}</span>
@@ -274,25 +298,21 @@ export function ExplainabilityClient({
             </div>
           </div>
 
-          {/* Individual High-Risk Example */}
-          <section className="card-surface p-5 sm:p-6">
-            <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Individual Waterfall */}
+          <section className="card-surface min-w-0 p-6">
+            <div className="mb-5 flex flex-col gap-3 border-b border-[#f2f4f7] pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Individual Prediction Explanation (Customer{" "}
-                  <span className="font-mono">{example.customerID}</span>)
+                <h2 className="text-[15.5px] font-semibold text-[#101828]">
+                  Individual Explanation · Customer{" "}
+                  <span className="font-mono">{example.customerID}</span>
                 </h2>
-                <p className="text-xs text-slate-500">
-                  First high-risk test customer flagged by{" "}
-                  <code className="font-mono text-[11px]">
-                    src/explainability.py
-                  </code>{" "}
-                  — moved from baseline{" "}
-                  <span className="font-semibold text-slate-700">
+                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                  Moved from baseline{" "}
+                  <span className="font-semibold text-[#344054]">
                     {formatRatioPct(example.baseValue)}
                   </span>{" "}
                   to{" "}
-                  <span className="font-semibold text-rose-700">
+                  <span className="font-semibold text-rose-600">
                     {formatRatioPct(example.predictedProb)}
                   </span>
                   .
@@ -308,148 +328,127 @@ export function ExplainabilityClient({
               </div>
             </div>
 
-            <div className="mb-5 grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3.5 text-xs sm:grid-cols-5">
-              <div>
-                <p className="text-slate-500">Contract</p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  {example.contract}
-                </p>
-              </div>
-              <div>
-                <p className="text-slate-500">Internet</p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  {example.internetService}
-                </p>
-              </div>
-              <div>
-                <p className="text-slate-500">Payment</p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  {example.paymentMethod.replace(" (automatic)", " (auto)")}
-                </p>
-              </div>
-              <div>
-                <p className="text-slate-500">Tenure</p>
-                <p className="tabular-nums mt-0.5 font-semibold text-slate-900">
-                  {example.tenure} mo
-                </p>
-              </div>
-              <div>
-                <p className="text-slate-500">Monthly Charges</p>
-                <p className="tabular-nums mt-0.5 font-semibold text-slate-900">
-                  {formatCurrency(example.monthlyCharges)}
-                </p>
-              </div>
+            <div className="mb-5 grid grid-cols-2 gap-3 rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-4 text-[12.5px] sm:grid-cols-5">
+              {[
+                ["Contract", example.contract],
+                ["Internet", example.internetService],
+                ["Payment", example.paymentMethod.replace(" (automatic)", " (auto)")],
+                ["Tenure", `${example.tenure} mo`],
+                ["Monthly", formatCurrency(example.monthlyCharges)],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <p className="text-[11px] text-[#667085]">{k}</p>
+                  <p className="tabular-nums mt-0.5 font-semibold text-[#101828]">
+                    {v}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="h-80 w-full">
+            <div className="max-w-full overflow-x-auto">
+              <div className="h-[320px] w-full min-w-[460px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={waterfallData}
                   layout="vertical"
-                  margin={{ left: 12, right: 24 }}
+                  margin={{ left: 8, right: 20 }}
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="#e2e8f0"
+                    stroke="#eaecf0"
                     horizontal={false}
                   />
                   <XAxis
                     type="number"
-                    tick={{ fill: "#64748b", fontSize: 11 }}
-                    axisLine={{ stroke: "#cbd5e1" }}
+                    tick={{ fill: "#667085", fontSize: 11 }}
+                    axisLine={{ stroke: "#eaecf0" }}
                     tickLine={false}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
-                    width={158}
-                    tick={{ fill: "#334155", fontSize: 11 }}
+                    width={176}
+                    tick={<SingleLineYAxisTick />}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <ReferenceLine x={0} stroke="#64748b" />
+                  <ReferenceLine x={0} stroke="#98a2b3" />
                   <Tooltip
                     formatter={(val: number) => [
                       `${val >= 0 ? "+" : ""}${val.toFixed(4)} prob. shift`,
                       "SHAP Impact",
                     ]}
-                    contentStyle={{
-                      backgroundColor: "#ffffff",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                    }}
+                    contentStyle={TOOLTIP_STYLE}
                   />
-                  <Bar dataKey="shapValue" radius={[3, 3, 3, 3]}>
+                  <Bar dataKey="shapValue" radius={[4, 4, 4, 4]}>
                     {waterfallData.map((entry, idx) => (
                       <Cell
                         key={idx}
-                        fill={entry.shapValue >= 0 ? "#be123c" : "#0f766e"}
+                        fill={entry.shapValue >= 0 ? "#e11d48" : "#10b981"}
                       />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+              </div>
             </div>
           </section>
         </>
       )}
 
-      {/* Business Recommendations & Limitations */}
+      {/* Insights & Limitations */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="card-surface p-5 lg:col-span-7">
-          <div className="mb-3 flex items-center gap-2">
-            <Lightbulb className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-semibold text-slate-900">
-              Verified Business Insights
+        <div className="card-surface p-6 lg:col-span-7">
+          <div className="mb-3.5 flex items-center gap-2">
+            <Lightbulb className="h-4 w-4 text-emerald-600" />
+            <h2 className="text-[14.5px] font-semibold text-[#101828]">
+              Verified Key Findings
             </h2>
           </div>
-          <ul className="space-y-2.5 text-xs leading-relaxed text-slate-600">
+          <ul className="space-y-2.5 text-[13px] leading-relaxed text-[#475467]">
             <li>
-              <strong className="text-slate-900">
-                Prioritize new, month-to-month fiber-optic accounts:
+              <strong className="font-semibold text-[#101828]">
+                Month-to-month + fiber optic
               </strong>{" "}
-              This segment carries a 54.6% churn rate across 2,128 customers —
-              the largest high-risk cohort in the dataset.
+              accounts carry a 54.6% churn rate (2,128 customers) — the highest
+              concentration of churn risk.
             </li>
             <li>
-              <strong className="text-slate-900">
-                Incentivize contract length upgrades:
+              <strong className="font-semibold text-[#101828]">
+                Contract upgrades cut churn sharply:
               </strong>{" "}
-              Churn falls sharply from 42.7% (month-to-month) to 11.3% (one-year)
-              and 2.8% (two-year).
+              42.7% (month-to-month) → 11.3% (one-year) → 2.8% (two-year).
             </li>
             <li>
-              <strong className="text-slate-900">
-                Reduce electronic check billing friction:
+              <strong className="font-semibold text-[#101828]">
+                Electronic check billing
               </strong>{" "}
-              Electronic check users churn at 45.3%, nearly triple automatic
-              payment methods (~15–17%).
+              churns at 45.3%, nearly triple automatic bank transfer or card
+              payments (~15–17%).
             </li>
             <li>
-              <strong className="text-slate-900">
-                Focus onboarding in the first 6 months:
+              <strong className="font-semibold text-[#101828]">
+                Tenure dominates SHAP impact:
               </strong>{" "}
-              SHAP confirms <code className="font-mono">tenure</code> is the
-              strongest predictor of churn overall.
+              early-lifecycle onboarding during the first 6 months has the
+              highest retention leverage.
             </li>
           </ul>
         </div>
 
-        <div className="card-surface flex items-start gap-3 border-amber-200/80 bg-amber-50/40 p-5 lg:col-span-5">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <div className="space-y-1.5 text-xs leading-relaxed text-slate-700">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Responsible AI &amp; Limitations
+        <div className="card-surface flex items-start gap-3 border-amber-200/70 bg-amber-50/35 p-6 lg:col-span-5">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div className="space-y-2 text-[13px] leading-relaxed text-[#475467]">
+            <h2 className="text-[14.5px] font-semibold text-[#101828]">
+              Responsible AI Note
             </h2>
             <p>
-              SHAP explains how the trained model arrives at its predictions —
-              not real-world causal mechanisms. Correlation in historical telco
-              records does not establish causation.
+              SHAP explains model behavior rather than real-world causal
+              effects. Historical correlation does not prove causation.
             </p>
             <p>
-              Predicted probabilities represent decision-support signals, not
-              guarantees, and should complement human retention strategy.
+              Probabilities support retention prioritization and should not be
+              treated as guaranteed outcomes.
             </p>
           </div>
         </div>

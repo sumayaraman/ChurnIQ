@@ -2,17 +2,17 @@ import type { RiskLevel } from "@/types/churn";
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: "neutral" | "indigo" | "low" | "medium" | "high" | "navy";
+  variant?: "neutral" | "emerald" | "low" | "medium" | "high" | "outline";
   className?: string;
 }
 
 const variantClasses: Record<NonNullable<BadgeProps["variant"]>, string> = {
-  neutral: "bg-slate-100 text-slate-700 border-slate-200",
-  indigo: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  low: "bg-teal-50 text-teal-800 border-teal-200",
-  medium: "bg-amber-50 text-amber-800 border-amber-200",
-  high: "bg-rose-50 text-rose-800 border-rose-200",
-  navy: "bg-slate-900 text-white border-slate-900",
+  neutral: "bg-[#f2f4f7] text-[#344054] border-[#eaecf0]",
+  emerald: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+  low: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+  medium: "bg-amber-50 text-amber-700 border-amber-200/80",
+  high: "bg-rose-50 text-rose-700 border-rose-200/80",
+  outline: "bg-white text-[#475467] border-[#d0d5dd]",
 };
 
 export function Badge({
@@ -22,7 +22,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${variantClasses[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap ${variantClasses[variant]} ${className}`}
     >
       {children}
     </span>
@@ -34,10 +34,10 @@ export function RiskBadge({ level }: { level: RiskLevel }) {
     level === "High" ? "high" : level === "Medium" ? "medium" : "low";
   const dot =
     level === "High"
-      ? "bg-rose-600"
+      ? "bg-rose-500"
       : level === "Medium"
-      ? "bg-amber-600"
-      : "bg-teal-600";
+      ? "bg-amber-500"
+      : "bg-emerald-500";
 
   return (
     <Badge variant={variant}>

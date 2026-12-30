@@ -24,7 +24,7 @@ export default function AboutPage() {
   const stack = [
     { group: "Data & ML", items: ["Python", "Pandas", "NumPy", "Scikit-learn", "Joblib"] },
     { group: "Explainability", items: ["SHAP (PermutationExplainer)", "Linear log-odds attributions", "Matplotlib"] },
-    { group: "Data Storage & SQL", items: ["SQLite (churn.db)", "Structured analytical SQL queries"] },
+    { group: "SQL & Storage", items: ["SQLite (churn.db)", "Analytical SQL queries"] },
     { group: "Web Platform", items: ["Next.js (App Router)", "TypeScript", "Tailwind CSS", "Recharts", "PapaParse", "Zod"] },
     { group: "Original Prototype", items: ["Streamlit", "Plotly", "Pytest suite"] },
     { group: "Deployment", items: ["Vercel Serverless", "Zero-Python native inference", "Static CDN assets"] },
@@ -32,111 +32,125 @@ export default function AboutPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="space-y-7">
         <PageHeader
+          eyebrow="Documentation"
           title="About ChurnIQ"
-          description="Understand Churn. Predict Risk. Retain Customers. — An end-to-end machine learning portfolio application built on the IBM Telco Customer Churn dataset."
-          badge={<Badge variant="indigo">Portfolio Case Study</Badge>}
+          description="Understand Churn. Predict Risk. Retain Customers. — An end-to-end machine learning SaaS application grounded in the IBM Telco Customer Churn dataset."
+          badge={<Badge variant="emerald">Portfolio Case Study</Badge>}
         />
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="card-surface space-y-4 p-6 lg:col-span-7">
-            <h2 className="text-base font-semibold text-slate-900">
-              The Business Problem
-            </h2>
-            <p className="text-sm leading-relaxed text-slate-600">
-              Acquiring a new telecom subscriber costs significantly more than
-              retaining an existing one. With roughly{" "}
-              <strong className="text-slate-900">
-                {formatPct(datasetSummary.churnRatePct)}
-              </strong>{" "}
-              of customers leaving each cycle in this benchmark dataset (
-              {formatNumber(datasetSummary.churnedCustomers)} accounts), revenue
-              teams need more than a static report — they need early risk
-              detection paired with clear explanations of <em>why</em> an account
-              is at risk.
-            </p>
-            <p className="text-sm leading-relaxed text-slate-600">
-              ChurnIQ bridges the gap between an offline Jupyter/Python ML
-              pipeline and a production-ready SaaS interface: analysts can filter
-              segments, product engineers can inspect evaluation trade-offs, and
-              customer success teams can score individual or batch profiles with
-              instant SHAP-consistent reasoning.
-            </p>
+          <div className="card-surface space-y-5 p-7 lg:col-span-7">
+            <div>
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#101828]">
+                The Business Problem
+              </h2>
+              <p className="mt-2.5 text-[14px] leading-[1.7] text-[#475467]">
+                Acquiring a new telecom subscriber costs far more than retaining
+                an existing one. With{" "}
+                <strong className="font-semibold text-[#101828]">
+                  {formatPct(datasetSummary.churnRatePct)}
+                </strong>{" "}
+                churn across this benchmark dataset (
+                {formatNumber(datasetSummary.churnedCustomers)} customers),
+                retention teams need early warning scores paired with clear
+                explanations of why an account is at risk.
+              </p>
+              <p className="mt-3 text-[14px] leading-[1.7] text-[#475467]">
+                ChurnIQ bridges offline Python data science with a clean SaaS
+                interface: analysts filter real cohorts, engineers review
+                evaluation metrics, and customer teams score individual or batch
+                CSV profiles with SHAP-aligned reasoning.
+              </p>
+            </div>
 
-            <h2 className="pt-2 text-base font-semibold text-slate-900">
-              Dataset Overview
-            </h2>
-            <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-              {[
-                ["Dataset", "IBM Telco Churn"],
-                ["Records", formatNumber(datasetSummary.totalCustomers)],
-                ["Raw Columns", String(datasetSummary.featureCountRaw)],
-                ["Encoded Features", String(datasetSummary.featureCountEncoded)],
-                ["Train / Test Split", `${formatNumber(datasetSummary.trainSize)} / ${formatNumber(datasetSummary.testSize)}`],
-                ["Missing Imputed", `${datasetSummary.missingTotalChargesImputed} TotalCharges → 0`],
-              ].map(([k, v]) => (
-                <div
-                  key={k}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-3"
-                >
-                  <p className="text-slate-500">{k}</p>
-                  <p className="tabular-nums mt-0.5 font-semibold text-slate-900">
-                    {v}
-                  </p>
-                </div>
-              ))}
+            <div className="border-t border-[#f2f4f7] pt-5">
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#101828]">
+                Dataset Snapshot
+              </h2>
+              <div className="mt-3.5 grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-3">
+                {[
+                  ["Dataset", "IBM Telco Churn"],
+                  ["Records", formatNumber(datasetSummary.totalCustomers)],
+                  ["Raw Columns", String(datasetSummary.featureCountRaw)],
+                  ["Encoded Features", String(datasetSummary.featureCountEncoded)],
+                  ["Train / Test", `${formatNumber(datasetSummary.trainSize)} / ${formatNumber(datasetSummary.testSize)}`],
+                  ["Missing Imputed", `${datasetSummary.missingTotalChargesImputed} → 0`],
+                ].map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-3.5"
+                  >
+                    <p className="text-[11px] text-[#667085]">{k}</p>
+                    <p className="tabular-nums mt-0.5 font-semibold text-[#101828]">
+                      {v}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="card-surface space-y-4 p-6 lg:col-span-5">
-            <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-indigo-600" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Production Architecture
-              </h2>
+          <div className="card-surface flex flex-col justify-between space-y-5 p-7 lg:col-span-5">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200/70 bg-emerald-50 text-emerald-700">
+                  <Layers className="h-4 w-4" />
+                </div>
+                <h2 className="text-[16px] font-semibold text-[#101828]">
+                  Production Architecture
+                </h2>
+              </div>
+              <p className="text-[13px] leading-relaxed text-[#475467]">
+                The winning model is{" "}
+                <strong className="font-semibold text-[#101828]">
+                  {bestModelName}
+                </strong>{" "}
+                (F1 {formatRatioPct(best.f1)}, ROC-AUC{" "}
+                {formatRatioPct(best.rocAuc)}). Rather than running a slow
+                Python cold-start server on Vercel, ChurnIQ exports the exact
+                trained weights, intercept, and{" "}
+                <code className="font-mono text-[11.5px] text-[#344054]">
+                  StandardScaler
+                </code>{" "}
+                parameters directly into TypeScript.
+              </p>
+              <ul className="space-y-3 text-[13px] text-[#344054]">
+                <li className="flex items-start gap-2.5">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    Verified parity with{" "}
+                    <code className="font-mono text-[11.5px]">
+                      sklearn.predict_proba
+                    </code>{" "}
+                    (max diff &lt; 10⁻¹⁵).
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    Global and waterfall SHAP values exported directly from the
+                    original Python explainer.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#475467]" />
+                  <span>
+                    SQLite segment queries verified against{" "}
+                    <code className="font-mono text-[11.5px]">
+                      data/churn.db
+                    </code>
+                    .
+                  </span>
+                </li>
+              </ul>
             </div>
-            <p className="text-xs leading-relaxed text-slate-600">
-              The winning scikit-learn model in the original project is{" "}
-              <strong className="text-slate-900">{bestModelName}</strong> (F1{" "}
-              {formatRatioPct(best.f1)}, ROC-AUC {formatRatioPct(best.rocAuc)}).
-              Instead of relying on a heavyweight Python cold-start runtime on
-              Vercel, ChurnIQ exports the exact trained coefficients, intercept,
-              and <code className="font-mono text-[11px]">StandardScaler</code>{" "}
-              parameters into TypeScript.
-            </p>
-            <ul className="space-y-2.5 text-xs text-slate-700">
-              <li className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
-                <span>
-                  Verified mathematical parity against{" "}
-                  <code className="font-mono text-[11px]">
-                    sklearn.predict_proba
-                  </code>{" "}
-                  (max absolute error &lt; 10⁻¹²).
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
-                <span>
-                  Global &amp; sample waterfall SHAP values precomputed via the
-                  exact original{" "}
-                  <code className="font-mono text-[11px]">shap.Explainer</code>{" "}
-                  pipeline.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Database className="mt-0.5 h-4 w-4 shrink-0 text-slate-700" />
-                <span>
-                  SQLite segment queries verified directly against{" "}
-                  <code className="font-mono text-[11px]">data/churn.db</code>.
-                </span>
-              </li>
-            </ul>
+
             <div className="pt-2">
               <Link
                 href="/predict"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+                className="btn-primary px-4 py-2.5 text-[13px]"
               >
                 Try the live prediction API
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -146,10 +160,10 @@ export default function AboutPage() {
         </div>
 
         {/* Technology Stack */}
-        <section className="card-surface p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Code2 className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-base font-semibold text-slate-900">
+        <section className="card-surface p-7">
+          <div className="mb-5 flex items-center gap-2.5">
+            <Code2 className="h-4 w-4 text-emerald-600" />
+            <h2 className="text-[15.5px] font-semibold text-[#101828]">
               Technology Stack
             </h2>
           </div>
@@ -157,14 +171,14 @@ export default function AboutPage() {
             {stack.map((s) => (
               <div
                 key={s.group}
-                className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-4"
               >
-                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                <p className="text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
                   {s.group}
                 </p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {s.items.map((item) => (
-                    <Badge key={item} variant="neutral">
+                    <Badge key={item} variant="outline">
                       {item}
                     </Badge>
                   ))}
@@ -174,18 +188,22 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Academic / Portfolio Context */}
-        <section className="card-surface p-6">
-          <h2 className="text-base font-semibold text-slate-900">
-            Original Repository &amp; Project Context
+        {/* Project Context */}
+        <section className="card-surface p-7">
+          <h2 className="text-[15.5px] font-semibold text-[#101828]">
+            Repository &amp; Project Context
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            ChurnIQ started as an end-to-end Python &amp; Streamlit machine
-            learning project covering raw CSV cleaning, SQLite analytical
-            querying, exploratory visualization, multi-model classification,
-            pytest verification, and SHAP explainability. This Next.js web
-            application preserves all original working artifacts untouched while
-            delivering a responsive, Vercel-deployable product showcase.
+          <p className="mt-2.5 max-w-3xl text-[13.5px] leading-[1.7] text-[#475467]">
+            ChurnIQ began as an end-to-end Python &amp; Streamlit machine
+            learning project inside{" "}
+            <code className="font-mono text-[12px] text-[#344054]">
+              ChurnIQ/
+            </code>
+            . This Next.js web application lives alongside it inside{" "}
+            <code className="font-mono text-[12px] text-[#344054]">web/</code>,
+            preserving all original models, notebooks, SQLite scripts, and
+            tests completely untouched while presenting a polished, commercial
+            SaaS interface.
           </p>
         </section>
       </div>

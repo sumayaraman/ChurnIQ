@@ -19,7 +19,6 @@ import { formatCurrency, formatNumber, formatRatioPct } from "@/lib/format";
 import type { CustomerRecord } from "@/types/churn";
 
 const PAGE_SIZE = 20;
-
 type SortField = "tenure" | "monthly" | "prob";
 
 export function CustomersClient() {
@@ -96,27 +95,28 @@ export function CustomersClient() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Directory"
         title="Customer Explorer"
-        description="Search and inspect all 7,043 IBM Telco subscribers with actual churn status and verified model-predicted risk scores."
+        description="Search and inspect all 7,043 IBM Telco subscribers with actual churn status and model-predicted risk scores."
         badge={
-          <Badge variant="indigo">
+          <Badge variant="emerald">
             {loading ? "Loading…" : `${formatNumber(filtered.length)} records`}
           </Badge>
         }
       />
 
-      {/* Filter Toolbar */}
-      <div className="card-surface p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Clean Search & Filter Bar */}
+      <div className="card-surface p-5">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label
               htmlFor="c-search"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
               Search Customer ID
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#98a2b3]" />
               <input
                 id="c-search"
                 type="search"
@@ -126,7 +126,7 @@ export function CustomersClient() {
                   setQuery(e.target.value);
                   setPage(1);
                 }}
-                className="form-control w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm"
+                className="form-control w-full py-2 pr-3 pl-9 text-[13px]"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export function CustomersClient() {
           <div>
             <label
               htmlFor="c-contract"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
               Contract Type
             </label>
@@ -145,7 +145,7 @@ export function CustomersClient() {
                 setContract(e.target.value);
                 setPage(1);
               }}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All contracts</option>
               <option value="Month-to-month">Month-to-month</option>
@@ -157,9 +157,9 @@ export function CustomersClient() {
           <div>
             <label
               htmlFor="c-churn"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
-              Actual Churn Status
+              Actual Status
             </label>
             <select
               id="c-churn"
@@ -168,7 +168,7 @@ export function CustomersClient() {
                 setChurnStatus(e.target.value);
                 setPage(1);
               }}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All statuses</option>
               <option value="Yes">Churned</option>
@@ -179,9 +179,9 @@ export function CustomersClient() {
           <div>
             <label
               htmlFor="c-risk"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
             >
-              Predicted Risk Level
+              Predicted Risk
             </label>
             <select
               id="c-risk"
@@ -190,7 +190,7 @@ export function CustomersClient() {
                 setRiskFilter(e.target.value);
                 setPage(1);
               }}
-              className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="form-control w-full px-3 py-2 text-[13px]"
             >
               <option value="All">All risk tiers</option>
               <option value="High">High Risk (≥60%)</option>
@@ -201,7 +201,7 @@ export function CustomersClient() {
         </div>
       </div>
 
-      {/* Table */}
+      {/* Data Table */}
       {error ? (
         <EmptyState
           icon={AlertTriangle}
@@ -209,7 +209,7 @@ export function CustomersClient() {
           description={error}
         />
       ) : loading ? (
-        <div className="card-surface h-96 animate-pulse bg-slate-100/70" />
+        <div className="card-surface h-96 animate-pulse bg-[#f4f5f7]" />
       ) : pageRows.length === 0 ? (
         <EmptyState
           icon={Users}
@@ -224,142 +224,159 @@ export function CustomersClient() {
             aria-label="Customer records table"
             className="responsive-table-wrapper"
           >
-            <table className="responsive-table stack-mobile text-sm">
+            <table className="responsive-table stack-mobile text-[13.5px]">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  <th className="px-4 py-3">Customer ID</th>
-                  <th className="px-4 py-3">
+                <tr className="border-b border-[#eaecf0] text-left text-[11px] font-semibold tracking-[0.06em] text-[#667085] uppercase">
+                  <th className="px-5 py-3.5">Customer ID</th>
+                  <th className="px-5 py-3.5">
                     <button
                       type="button"
                       onClick={() => toggleSort("tenure")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900"
+                      className="inline-flex items-center gap-1 hover:text-[#101828]"
                     >
                       Tenure
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3">Contract</th>
-                  <th className="px-4 py-3 text-right">
+                  <th className="px-5 py-3.5">Contract</th>
+                  <th className="px-5 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => toggleSort("monthly")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900"
+                      className="inline-flex items-center gap-1 hover:text-[#101828]"
                     >
-                      Monthly Charges
+                      Monthly
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3">Actual Status</th>
-                  <th className="px-4 py-3 text-right">
+                  <th className="px-5 py-3.5">Actual Status</th>
+                  <th className="px-5 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => toggleSort("prob")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900"
+                      className="inline-flex items-center gap-1 hover:text-[#101828]"
                     >
                       Churn Prob.
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3">Risk Level</th>
-                  <th className="px-4 py-3 text-right">Action</th>
+                  <th className="px-5 py-3.5">Risk Tier</th>
+                  <th className="px-5 py-3.5 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {pageRows.map((c) => (
-                  <tr
-                    key={c.id}
-                    className="cursor-pointer transition-colors hover:bg-slate-50"
-                    onClick={() => setSelected(c)}
-                  >
-                    <th
-                      scope="row"
-                      data-label="Customer ID"
-                      className="px-4 py-3 font-mono text-xs font-semibold text-slate-900"
+              <tbody className="divide-y divide-[#f2f4f7]">
+                {pageRows.map((c) => {
+                  const barTone =
+                    c.risk === "High"
+                      ? "bg-rose-500"
+                      : c.risk === "Medium"
+                      ? "bg-amber-500"
+                      : "bg-emerald-500";
+                  return (
+                    <tr
+                      key={c.id}
+                      onClick={() => setSelected(c)}
+                      className="cursor-pointer transition-colors hover:bg-[#fafafa]"
                     >
-                      {c.id}
-                    </th>
-                    <td
-                      data-label="Tenure"
-                      className="tabular-nums px-4 py-3 text-slate-700"
-                    >
-                      {c.tenure} mo
-                    </td>
-                    <td
-                      data-label="Contract"
-                      className="px-4 py-3 text-slate-700"
-                    >
-                      {c.contract}
-                    </td>
-                    <td
-                      data-label="Monthly Charges"
-                      className="tabular-nums px-4 py-3 text-right text-slate-900"
-                    >
-                      {formatCurrency(c.monthly)}
-                    </td>
-                    <td data-label="Actual Status" className="px-4 py-3">
-                      <Badge variant={c.churn === "Yes" ? "high" : "low"}>
-                        {c.churn === "Yes" ? "Churned" : "Retained"}
-                      </Badge>
-                    </td>
-                    <td
-                      data-label="Churn Prob."
-                      className="tabular-nums px-4 py-3 text-right font-mono text-xs font-semibold text-slate-800"
-                    >
-                      {formatRatioPct(c.prob)}
-                    </td>
-                    <td data-label="Risk Level" className="px-4 py-3">
-                      <RiskBadge level={c.risk} />
-                    </td>
-                    <td data-label="Action" className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelected(c);
-                        }}
-                        className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                      <th
+                        scope="row"
+                        data-label="Customer ID"
+                        className="px-5 py-3.5 font-mono text-[12.5px] font-semibold text-[#101828]"
                       >
-                        Inspect
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                        {c.id}
+                      </th>
+                      <td
+                        data-label="Tenure"
+                        className="tabular-nums px-5 py-3.5 text-[#475467]"
+                      >
+                        {c.tenure} mo
+                      </td>
+                      <td
+                        data-label="Contract"
+                        className="px-5 py-3.5 text-[#475467]"
+                      >
+                        {c.contract}
+                      </td>
+                      <td
+                        data-label="Monthly"
+                        className="tabular-nums px-5 py-3.5 text-right font-medium text-[#101828]"
+                      >
+                        {formatCurrency(c.monthly)}
+                      </td>
+                      <td data-label="Actual Status" className="px-5 py-3.5">
+                        <Badge variant={c.churn === "Yes" ? "high" : "low"}>
+                          {c.churn === "Yes" ? "Churned" : "Retained"}
+                        </Badge>
+                      </td>
+                      <td
+                        data-label="Churn Prob."
+                        className="tabular-nums px-5 py-3.5 text-right"
+                      >
+                        <div className="inline-flex items-center gap-2.5">
+                          <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[#f2f4f7] sm:inline-block">
+                            <span
+                              className={`block h-full rounded-full ${barTone}`}
+                              style={{ width: `${Math.round(c.prob * 100)}%` }}
+                            />
+                          </span>
+                          <span className="font-mono text-[12px] font-semibold text-[#101828]">
+                            {formatRatioPct(c.prob)}
+                          </span>
+                        </div>
+                      </td>
+                      <td data-label="Risk Tier" className="px-5 py-3.5">
+                        <RiskBadge level={c.risk} />
+                      </td>
+                      <td data-label="Details" className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelected(c);
+                          }}
+                          className="text-[12.5px] font-medium text-emerald-700 hover:text-emerald-800"
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           {/* Pagination Footer */}
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-600 sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eaecf0] bg-[#f9fafb] px-5 py-3.5 text-[12.5px] text-[#667085] sm:flex-row">
             <p className="tabular-nums">
               Showing{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-[#101828]">
                 {(safePage - 1) * PAGE_SIZE + 1}–
                 {Math.min(safePage * PAGE_SIZE, filtered.length)}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-[#101828]">
                 {formatNumber(filtered.length)}
-              </span>{" "}
-              customers
+              </span>
             </p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="btn-secondary px-3 py-1.5 text-[12px]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Prev
               </button>
-              <span className="tabular-nums px-2 font-medium text-slate-700">
-                Page {safePage} / {totalPages}
+              <span className="tabular-nums px-2.5 text-[12px] font-medium text-[#344054]">
+                {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="btn-secondary px-3 py-1.5 text-[12px]"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -369,7 +386,7 @@ export function CustomersClient() {
         </div>
       )}
 
-      {/* Slide-over Customer Detail Drawer */}
+      {/* Slide-over Detail Drawer */}
       {selected && selectedExplanation && (
         <div
           className="fixed inset-0 z-50 flex justify-end"
@@ -378,16 +395,16 @@ export function CustomersClient() {
           aria-label={`Details for customer ${selected.id}`}
         >
           <div
-            className="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#101828]/25 backdrop-blur-[2px]"
             onClick={() => setSelected(null)}
           />
-          <div className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+          <div className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-[#eaecf0] bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#eaecf0] bg-white/95 px-6 py-4 backdrop-blur-md">
               <div>
-                <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                <p className="text-[10.5px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
                   Customer Profile
                 </p>
-                <h2 className="font-mono text-lg font-semibold text-slate-900">
+                <h2 className="mt-0.5 font-mono text-[17px] font-semibold text-[#101828]">
                   {selected.id}
                 </h2>
               </div>
@@ -395,24 +412,24 @@ export function CustomersClient() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close customer details"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg p-1.5 text-[#667085] hover:bg-[#f4f5f7] hover:text-[#101828]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="space-y-6 p-6">
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex items-center justify-between rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-4">
                 <div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[11.5px] text-[#667085]">
                     Predicted Churn Probability
                   </p>
-                  <p className="tabular-nums mt-0.5 text-2xl font-semibold text-slate-900">
+                  <p className="tabular-nums mt-0.5 text-[28px] font-semibold tracking-[-0.03em] text-[#101828]">
                     {formatRatioPct(selectedExplanation.probability)}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Actual outcome:{" "}
-                    <span className="font-semibold text-slate-800">
+                  <p className="mt-0.5 text-[12px] text-[#667085]">
+                    Actual:{" "}
+                    <span className="font-semibold text-[#101828]">
                       {selected.churn === "Yes" ? "Churned" : "Retained"}
                     </span>
                   </p>
@@ -421,10 +438,10 @@ export function CustomersClient() {
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  Account Summary
+                <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
+                  Account Details
                 </h3>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border border-slate-200 p-4 text-xs">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-[#eaecf0] p-4 text-[12.5px]">
                   {[
                     ["Gender", selected.gender],
                     ["Senior Citizen", selected.senior ? "Yes" : "No"],
@@ -442,40 +459,40 @@ export function CustomersClient() {
                     ["Phone Service", selected.phone],
                   ].map(([k, v]) => (
                     <div key={k}>
-                      <dt className="text-slate-500">{k}</dt>
-                      <dd className="mt-0.5 font-medium text-slate-900">{v}</dd>
+                      <dt className="text-[11px] text-[#667085]">{k}</dt>
+                      <dd className="mt-0.5 font-medium text-[#101828]">{v}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                <h3 className="mb-3 text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
                   Top Feature Contributions (Log-Odds)
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {selectedExplanation.contributions.slice(0, 6).map((c) => {
                     const isRisk = c.contributionLogOdds >= 0;
                     const pct = Math.min(Math.abs(c.contributionLogOdds) * 65, 100);
                     return (
-                      <div key={c.feature} className="text-xs">
+                      <div key={c.feature} className="text-[12px]">
                         <div className="mb-1 flex justify-between gap-2">
-                          <span className="truncate font-medium text-slate-700">
+                          <span className="truncate font-medium text-[#344054]">
                             {c.label}
                           </span>
                           <span
                             className={`tabular-nums font-mono text-[11px] font-semibold ${
-                              isRisk ? "text-rose-700" : "text-teal-700"
+                              isRisk ? "text-rose-600" : "text-emerald-700"
                             }`}
                           >
                             {isRisk ? "+" : ""}
                             {c.contributionLogOdds.toFixed(3)}
                           </span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-[#f2f4f7]">
                           <div
                             className={`h-full rounded-full ${
-                              isRisk ? "bg-rose-600" : "bg-teal-600"
+                              isRisk ? "bg-rose-500" : "bg-emerald-500"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -487,17 +504,19 @@ export function CustomersClient() {
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  Recommended Actions
+                <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
+                  Retention Playbook
                 </h3>
                 <div className="space-y-2.5">
                   {selectedExplanation.recommendations.slice(0, 3).map((r, i) => (
                     <div
                       key={i}
-                      className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                      className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-3.5 text-[12px]"
                     >
-                      <p className="font-semibold text-slate-900">{r.title}</p>
-                      <p className="mt-1 text-slate-600">{r.action}</p>
+                      <p className="font-semibold text-[#101828]">{r.title}</p>
+                      <p className="mt-1 leading-relaxed text-[#667085]">
+                        {r.action}
+                      </p>
                     </div>
                   ))}
                 </div>
