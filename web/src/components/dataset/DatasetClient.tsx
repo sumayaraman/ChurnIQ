@@ -280,22 +280,22 @@ export function DatasetClient() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Batch Scoring"
-        title="Dataset Explorer"
+        title="Dataset"
         description="Upload a Telco-compatible CSV file to validate schema, audit data quality, run batch churn predictions, and export enriched results."
         actions={
           <button
             type="button"
             disabled={customers.length === 0}
             onClick={loadSampleDataset}
-            className="btn-secondary px-3.5 py-2 text-[12.5px]"
+            className="btn-secondary px-4 py-2 text-[12.5px]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+            <Sparkles className="h-3.5 w-3.5 text-[#62dde0]" />
             Load Sample (250 rows)
           </button>
         }
       />
 
-      {/* Minimal Upload Zone */}
+      {/* Liquid Glass Dropzone */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -308,22 +308,22 @@ export function DatasetClient() {
           const f = e.dataTransfer.files?.[0];
           if (f) handleFile(f);
         }}
-        className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
+        className={`card-surface flex flex-col items-center justify-center border-2 border-dashed px-6 py-14 text-center transition-all ${
           dragActive
-            ? "border-emerald-500 bg-emerald-50/50"
-            : "border-[#d0d5dd] bg-white hover:border-[#98a2b3]"
+            ? "glass-card-aqua border-[#62dde0]/70"
+            : "border-white/[0.2] hover:border-[#a0f0ec]/40"
         }`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#eaecf0] bg-[#f9fafb] text-[#475467]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#a0f0ec]/28 bg-[#62dde0]/[0.12] text-[#a0f0ec] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
           <Upload className="h-5 w-5" />
         </div>
-        <h2 className="mt-4 text-[15px] font-semibold text-[#101828]">
+        <h2 className="mt-5 text-[16px] font-semibold text-[#f3fafa]">
           Upload a customer CSV file
         </h2>
-        <p className="mt-1.5 max-w-md text-[13px] text-[#667085]">
+        <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-[#9bb4b8]">
           Drag and drop your file here or browse from disk. Parsing and batch
-          scoring execute locally in your browser — no customer data is uploaded
-          to a server.
+          scoring execute locally in your browser — no customer data leaves your
+          device.
         </p>
         <input
           ref={fileRef}
@@ -339,21 +339,21 @@ export function DatasetClient() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="btn-primary px-4 py-2 text-[12.5px]"
+            className="btn-primary px-5 py-2.5 text-[13px]"
           >
-            <FileSpreadsheet className="h-3.5 w-3.5" />
+            <FileSpreadsheet className="h-4 w-4" />
             Choose CSV File
           </button>
-          {fileName && <Badge variant="emerald">{fileName}</Badge>}
+          {fileName && <Badge variant="aqua">{fileName}</Badge>}
         </div>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-800"
+          className="flex items-start gap-2.5 rounded-2xl border border-rose-300/35 bg-rose-500/15 px-4 py-3 text-[13px] text-rose-100 backdrop-blur-xl"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
           <span>{error}</span>
         </div>
       )}
@@ -363,11 +363,11 @@ export function DatasetClient() {
           <div className="grid gap-5 lg:grid-cols-12">
             <div className="card-surface p-6 lg:col-span-6">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[14.5px] font-semibold text-[#101828]">
+                <h2 className="text-[15px] font-semibold text-[#f3fafa]">
                   Schema Validation
                 </h2>
                 {report.missingRequired.length === 0 ? (
-                  <Badge variant="emerald">
+                  <Badge variant="aqua">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Compatible
                   </Badge>
@@ -378,36 +378,36 @@ export function DatasetClient() {
                 )}
               </div>
 
-              <dl className="grid grid-cols-3 gap-3 rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-4 text-[12px]">
+              <dl className="glass-inset grid grid-cols-3 gap-3 p-4 text-[12px]">
                 <div>
-                  <dt className="text-[#667085]">Rows</dt>
-                  <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#101828]">
+                  <dt className="text-[#89a7ac]">Rows</dt>
+                  <dd className="tabular-nums mt-0.5 text-[20px] font-semibold text-[#f3fafa]">
                     {formatNumber(report.rowCount)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#667085]">Columns</dt>
-                  <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#101828]">
+                  <dt className="text-[#89a7ac]">Columns</dt>
+                  <dd className="tabular-nums mt-0.5 text-[20px] font-semibold text-[#f3fafa]">
                     {report.columnCount}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#667085]">Target</dt>
-                  <dd className="mt-1 text-[13.5px] font-semibold text-[#101828]">
+                  <dt className="text-[#89a7ac]">Target</dt>
+                  <dd className="mt-1 text-[13.5px] font-semibold text-[#f3fafa]">
                     {report.hasChurnTarget ? "Present" : "Unlabeled"}
                   </dd>
                 </div>
               </dl>
 
               {report.missingRequired.length > 0 ? (
-                <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-[12px] text-rose-800">
+                <div className="mt-4 rounded-xl border border-rose-300/35 bg-rose-500/15 p-3.5 text-[12px] text-rose-100">
                   <p className="font-semibold">Missing required columns:</p>
                   <p className="mt-1 font-mono text-[11px]">
                     {report.missingRequired.join(", ")}
                   </p>
                 </div>
               ) : (
-                <p className="mt-4 text-[12.5px] leading-relaxed text-[#667085]">
+                <p className="mt-4 text-[12.5px] leading-relaxed text-[#9bb4b8]">
                   All 20 IBM Telco input columns validated. Ready for batch
                   churn scoring with the trained Logistic Regression model.
                 </p>
@@ -415,42 +415,42 @@ export function DatasetClient() {
             </div>
 
             <div className="card-surface p-6 lg:col-span-6">
-              <h2 className="mb-4 text-[14.5px] font-semibold text-[#101828]">
+              <h2 className="mb-4 text-[15px] font-semibold text-[#f3fafa]">
                 Data Quality Audit
               </h2>
               <div className="grid grid-cols-3 gap-3 text-[12px]">
-                <div className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-3.5">
-                  <p className="text-[#667085]">Missing Cells</p>
-                  <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#101828]">
+                <div className="glass-inset p-3.5">
+                  <p className="text-[#89a7ac]">Missing Cells</p>
+                  <p className="tabular-nums mt-1 text-[22px] font-semibold text-[#f3fafa]">
                     {report.missingCells}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-3.5">
-                  <p className="text-[#667085]">Blank Total</p>
-                  <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#101828]">
+                <div className="glass-inset p-3.5">
+                  <p className="text-[#89a7ac]">Blank Total</p>
+                  <p className="tabular-nums mt-1 text-[22px] font-semibold text-[#f3fafa]">
                     {report.blankTotalCharges}
                   </p>
-                  <p className="text-[10.5px] text-[#98a2b3]">Imputed → 0</p>
+                  <p className="text-[10.5px] text-[#78989e]">Imputed → 0</p>
                 </div>
-                <div className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-3.5">
-                  <p className="text-[#667085]">Duplicate IDs</p>
-                  <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#101828]">
+                <div className="glass-inset p-3.5">
+                  <p className="text-[#89a7ac]">Duplicate IDs</p>
+                  <p className="tabular-nums mt-1 text-[22px] font-semibold text-[#f3fafa]">
                     {report.duplicateIds}
                   </p>
                 </div>
               </div>
 
               {report.numericStats.length > 0 && (
-                <div className="mt-4 divide-y divide-[#f2f4f7] rounded-xl border border-[#eaecf0] text-[12px]">
+                <div className="glass-inset mt-4 divide-y divide-white/[0.08] text-[12px]">
                   {report.numericStats.map((s) => (
                     <div
                       key={s.col}
                       className="flex items-center justify-between px-4 py-2.5"
                     >
-                      <span className="font-mono font-medium text-[#101828]">
+                      <span className="font-mono font-medium text-[#f3fafa]">
                         {s.col}
                       </span>
-                      <span className="tabular-nums text-[#667085]">
+                      <span className="tabular-nums text-[#9bb4b8]">
                         min {s.min.toFixed(1)} · mean {s.mean.toFixed(1)} · max{" "}
                         {s.max.toFixed(1)}
                       </span>
@@ -462,12 +462,12 @@ export function DatasetClient() {
           </div>
 
           {report.missingRequired.length === 0 && (
-            <div className="card-surface flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+            <div className="card-surface glass-card-aqua flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
               <div>
-                <h2 className="text-[14.5px] font-semibold text-[#101828]">
+                <h2 className="text-[15px] font-semibold text-[#f3fafa]">
                   Batch Churn Risk Scoring
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-[#667085]">
+                <p className="mt-0.5 text-[12.5px] text-[#a4bfc3]">
                   {scored && riskSummary
                     ? `Scored ${formatNumber(scored.length)} rows — ${riskSummary.High} High · ${riskSummary.Medium} Medium · ${riskSummary.Low} Low risk.`
                     : `Score all ${formatNumber(report.rowCount)} uploaded records using the trained Logistic Regression model.`}
@@ -477,7 +477,7 @@ export function DatasetClient() {
                 <button
                   type="button"
                   onClick={runBatchScoring}
-                  className="btn-primary px-4 py-2 text-[12.5px]"
+                  className="btn-primary px-5 py-2.5 text-[12.5px]"
                 >
                   <Play className="h-3.5 w-3.5" />
                   {scored ? "Re-score Dataset" : "Score All Rows"}
@@ -486,7 +486,7 @@ export function DatasetClient() {
                   <button
                     type="button"
                     onClick={downloadResults}
-                    className="btn-secondary px-4 py-2 text-[12.5px]"
+                    className="btn-secondary px-4 py-2.5 text-[12.5px]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Export Scored CSV
@@ -498,11 +498,11 @@ export function DatasetClient() {
 
           {/* Preview Table */}
           <div className="card-surface overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#eaecf0] px-6 py-4">
-              <h2 className="text-[14.5px] font-semibold text-[#101828]">
+            <div className="flex items-center justify-between border-b border-white/[0.1] px-6 py-4">
+              <h2 className="text-[15px] font-semibold text-[#f3fafa]">
                 Preview (First 12 Rows)
               </h2>
-              <span className="text-[12px] text-[#667085]">
+              <span className="text-[12px] text-[#89a7ac]">
                 {previewColumns.length} of {headers.length} columns
               </span>
             </div>
@@ -514,7 +514,7 @@ export function DatasetClient() {
             >
               <table className="responsive-table text-[12.5px]">
                 <thead>
-                  <tr className="border-b border-[#eaecf0] text-left text-[11px] font-semibold tracking-wide text-[#667085] uppercase">
+                  <tr className="border-b border-white/[0.1] text-left text-[11px] font-semibold tracking-wide text-[#89a7ac] uppercase">
                     {previewColumns.map((col) => (
                       <th key={col} className="px-4 py-3 whitespace-nowrap">
                         {col}
@@ -530,20 +530,20 @@ export function DatasetClient() {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f2f4f7]">
+                <tbody className="divide-y divide-white/[0.06]">
                   {rows.slice(0, 12).map((row, idx) => (
-                    <tr key={idx} className="hover:bg-[#fafafa]">
+                    <tr key={idx} className="hover:bg-white/[0.04]">
                       {previewColumns.map((col) => (
                         <td
                           key={col}
-                          className="px-4 py-2.5 whitespace-nowrap text-[#475467]"
+                          className="px-4 py-2.5 whitespace-nowrap text-[#c8dce0]"
                         >
                           {String(row[col] ?? "—")}
                         </td>
                       ))}
                       {scored && scored[idx] && (
                         <>
-                          <td className="tabular-nums px-4 py-2.5 text-right font-mono font-semibold text-[#101828]">
+                          <td className="tabular-nums px-4 py-2.5 text-right font-mono font-semibold text-[#f3fafa]">
                             {(scored[idx].prob * 100).toFixed(1)}%
                           </td>
                           <td className="px-4 py-2.5">

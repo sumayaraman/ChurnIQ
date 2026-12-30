@@ -15,19 +15,12 @@ import {
 import { Award, CheckCircle2, Info, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
+import { GlassChartTooltipStyle } from "@/components/ui/GlassCard";
 import { formatNumber, formatRatioPct } from "@/lib/format";
 import type { ModelMetricsPayload } from "@/types/churn";
 
-const TOOLTIP_STYLE = {
-  backgroundColor: "#ffffff",
-  border: "1px solid #eaecf0",
-  borderRadius: "10px",
-  boxShadow: "0 10px 25px -8px rgba(16, 24, 40, 0.12)",
-  fontSize: "12px",
-  color: "#101828",
-};
-
 export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
+  const tooltipStyle = GlassChartTooltipStyle();
   const [selectedModel, setSelectedModel] = useState<string>(
     metrics.bestModelName
   );
@@ -60,7 +53,7 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
       sub: "Pred Stay · Actual Stay",
       value: cm.tn,
       pct: totalTest ? (cm.tn / totalTest) * 100 : 0,
-      tone: "border-emerald-200/80 bg-emerald-50/70 text-emerald-900",
+      tone: "border-[#a0f0ec]/28 bg-[#62dde0]/[0.12] text-[#e6fbfa]",
     },
     {
       label: "False Positive",
@@ -68,7 +61,7 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
       sub: "Pred Churn · Actual Stay",
       value: cm.fp,
       pct: totalTest ? (cm.fp / totalTest) * 100 : 0,
-      tone: "border-amber-200/80 bg-amber-50/70 text-amber-900",
+      tone: "border-amber-300/28 bg-amber-400/[0.11] text-amber-100",
     },
     {
       label: "False Negative",
@@ -76,7 +69,7 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
       sub: "Pred Stay · Actual Churn",
       value: cm.fn,
       pct: totalTest ? (cm.fn / totalTest) * 100 : 0,
-      tone: "border-rose-200/80 bg-rose-50/70 text-rose-900",
+      tone: "border-rose-300/30 bg-rose-400/[0.13] text-rose-100",
     },
     {
       label: "True Positive",
@@ -84,18 +77,18 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
       sub: "Pred Churn · Actual Churn",
       value: cm.tp,
       pct: totalTest ? (cm.tp / totalTest) * 100 : 0,
-      tone: "border-[#d0d5dd] bg-[#f9fafb] text-[#101828]",
+      tone: "border-white/[0.18] bg-white/[0.08] text-[#f3fafa]",
     },
   ];
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Evaluation"
         title="Model Performance"
         description={`Verified hold-out evaluation on ${formatNumber(metrics.datasetSummary.testSize)} test customers (stratified 80/20 split, random_state=42) exported from model_comparison.csv.`}
         badge={
-          <Badge variant="emerald">
+          <Badge variant="aqua">
             <Award className="h-3.5 w-3.5" />
             Best: {metrics.bestModelName}
           </Badge>
@@ -113,40 +106,36 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className={`card-surface p-5 ${
-              kpi.highlight ? "border-emerald-200/80 bg-emerald-50/25" : ""
+            className={`card-surface card-surface-hover p-5 ${
+              kpi.highlight ? "glass-card-aqua" : ""
             }`}
           >
-            <p className="text-[12px] font-medium text-[#667085]">{kpi.label}</p>
-            <p
-              className={`tabular-nums mt-2 text-[26px] font-semibold tracking-[-0.025em] ${
-                kpi.highlight ? "text-emerald-800" : "text-[#101828]"
-              }`}
-            >
-              {formatRatioPct(kpi.value)}
+            <p className="text-[12px] font-medium text-[#9bb4b8]">{kpi.label}</p>
+            <p className="tabular-nums mt-2.5 text-[27px] font-semibold tracking-[-0.03em] text-[#f3fafa]">
+              {formatRatioPct(kpi.value, 2)}
             </p>
-            <p className="mt-1 text-[12px] text-[#667085]">{kpi.note}</p>
+            <p className="mt-1.5 text-[11.5px] text-[#89a7ac]">{kpi.note}</p>
           </div>
         ))}
       </div>
 
       {/* Model Comparison Table */}
       <section className="card-surface overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[#eaecf0] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-white/[0.1] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-[15.5px] font-semibold text-[#101828]">
+            <h2 className="text-[15.5px] font-semibold text-[#f3fafa]">
               Model Comparison
             </h2>
-            <p className="text-[12px] text-[#667085]">
+            <p className="text-[12px] text-[#89a7ac]">
               Source:{" "}
-              <code className="font-mono text-[11px] text-[#344054]">
+              <code className="font-mono text-[11px] text-[#a0f0ec]">
                 models/model_comparison.csv
               </code>{" "}
-              · click a row to switch the confusion matrix.
+              · click a row to inspect its confusion matrix.
             </p>
           </div>
           <Badge variant="outline">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#62dde0]" />
             Threshold = {metrics.decisionThreshold.toFixed(2)}
           </Badge>
         </div>
@@ -159,7 +148,7 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
         >
           <table className="responsive-table stack-mobile text-[13.5px]">
             <thead>
-              <tr className="border-b border-[#eaecf0] text-left text-[11px] font-semibold tracking-[0.06em] text-[#667085] uppercase">
+              <tr className="border-b border-white/[0.1] text-left text-[11px] font-semibold tracking-[0.07em] text-[#89a7ac] uppercase">
                 <th className="px-6 py-3.5">Model</th>
                 <th className="px-6 py-3.5 text-right">Accuracy</th>
                 <th className="px-6 py-3.5 text-right">Precision</th>
@@ -169,7 +158,7 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
                 <th className="px-6 py-3.5 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f2f4f7]">
+            <tbody className="divide-y divide-white/[0.06]">
               {metrics.models.map((row) => {
                 const isSelected = selectedModel === row.model;
                 return (
@@ -177,49 +166,49 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
                     key={row.model}
                     onClick={() => setSelectedModel(row.model)}
                     className={`cursor-pointer transition-colors ${
-                      isSelected ? "bg-emerald-50/55" : "hover:bg-[#fafafa]"
+                      isSelected ? "bg-[#62dde0]/[0.1]" : "hover:bg-white/[0.04]"
                     }`}
                   >
                     <th
                       scope="row"
                       data-label="Model"
-                      className="px-6 py-4 font-semibold text-[#101828]"
+                      className="px-6 py-4 font-semibold text-[#f3fafa]"
                     >
                       {row.model}
                     </th>
                     <td
                       data-label="Accuracy"
-                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] text-[#344054]"
+                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] text-[#d1e5e7]"
                     >
                       {formatRatioPct(row.accuracy, 2)}
                     </td>
                     <td
                       data-label="Precision"
-                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] text-[#344054]"
+                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] text-[#d1e5e7]"
                     >
                       {formatRatioPct(row.precision, 2)}
                     </td>
                     <td
                       data-label="Recall"
-                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] text-[#344054]"
+                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] text-[#d1e5e7]"
                     >
                       {formatRatioPct(row.recall, 2)}
                     </td>
                     <td
                       data-label="F1 Score"
-                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] font-semibold text-emerald-700"
+                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] font-semibold text-[#a0f0ec]"
                     >
                       {formatRatioPct(row.f1, 2)}
                     </td>
                     <td
                       data-label="ROC-AUC"
-                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] font-semibold text-[#101828]"
+                      className="tabular-nums px-6 py-4 text-right font-mono text-[12.5px] font-semibold text-[#f3fafa]"
                     >
                       {formatRatioPct(row.rocAuc, 2)}
                     </td>
                     <td data-label="Status" className="px-6 py-4 text-right">
                       {row.isBest ? (
-                        <Badge variant="emerald">
+                        <Badge variant="aqua">
                           <CheckCircle2 className="h-3 w-3" />
                           Deployed
                         </Badge>
@@ -237,13 +226,13 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
 
       {/* Confusion Matrix & ROC */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="card-surface p-6 lg:col-span-5">
+        <div className="card-surface min-w-0 p-6 lg:col-span-5">
           <div className="mb-5 flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-[15.5px] font-semibold text-[#101828]">
+              <h2 className="text-[15.5px] font-semibold text-[#f3fafa]">
                 Confusion Matrix
               </h2>
-              <p className="mt-0.5 text-[12px] text-[#667085]">
+              <p className="mt-0.5 text-[12px] text-[#89a7ac]">
                 {selectedModel} · n = {formatNumber(totalTest)}
               </p>
             </div>
@@ -251,7 +240,7 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
               aria-label="Select model for confusion matrix"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="form-control px-2.5 py-1.5 text-[12px] font-medium"
+              className="form-control px-2.5 py-1.5 text-[12px]"
             >
               {metrics.models.map((m) => (
                 <option key={m.model} value={m.model}>
@@ -265,17 +254,17 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
             {cmCells.map((cell) => (
               <div
                 key={cell.tag}
-                className={`rounded-xl border p-4 ${cell.tone}`}
+                className={`rounded-2xl border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-md ${cell.tone}`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold opacity-80">
+                  <p className="text-[11px] font-semibold opacity-85">
                     {cell.label}
                   </p>
                   <span className="font-mono text-[10px] font-semibold opacity-65">
                     {cell.tag}
                   </span>
                 </div>
-                <p className="tabular-nums mt-2.5 text-[26px] font-semibold tracking-[-0.025em]">
+                <p className="tabular-nums mt-2.5 text-[27px] font-semibold tracking-[-0.03em]">
                   {formatNumber(cell.value)}
                 </p>
                 <p className="tabular-nums mt-0.5 text-[12px] opacity-80">
@@ -287,38 +276,41 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
           </div>
         </div>
 
-        <div className="card-surface p-6 lg:col-span-7">
+        <div className="card-surface min-w-0 p-6 lg:col-span-7">
           <div className="mb-5">
-            <h2 className="text-[15.5px] font-semibold text-[#101828]">
+            <h2 className="text-[15.5px] font-semibold text-[#f3fafa]">
               ROC Curve Comparison
             </h2>
-            <p className="mt-0.5 text-[12px] text-[#667085]">
-              Logistic Regression achieves the strongest ranking separation
-              (AUC = {metrics.rocCurves["Logistic Regression"]?.auc.toFixed(3)}).
+            <p className="mt-0.5 text-[12px] text-[#89a7ac]">
+              Logistic Regression achieves the highest ranking separation (AUC ={" "}
+              {metrics.rocCurves["Logistic Regression"]?.auc.toFixed(3)}).
             </p>
           </div>
           <div className="h-[295px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={rocChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eaecf0" />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.08)"
+                />
                 <XAxis
                   dataKey="fpr"
                   type="number"
                   domain={[0, 1]}
                   tickFormatter={(v) => v.toFixed(1)}
-                  tick={{ fill: "#667085", fontSize: 11 }}
-                  axisLine={{ stroke: "#eaecf0" }}
+                  tick={{ fill: "#89a7ac", fontSize: 11 }}
+                  axisLine={{ stroke: "rgba(255,255,255,0.12)" }}
                 />
                 <YAxis
                   domain={[0, 1]}
                   tickFormatter={(v) => v.toFixed(1)}
-                  tick={{ fill: "#667085", fontSize: 11 }}
-                  axisLine={{ stroke: "#eaecf0" }}
+                  tick={{ fill: "#89a7ac", fontSize: 11 }}
+                  axisLine={{ stroke: "rgba(255,255,255,0.12)" }}
                 />
                 <Tooltip
                   formatter={(v: number, name: string) => [v.toFixed(3), name]}
                   labelFormatter={(l) => `FPR: ${Number(l).toFixed(3)}`}
-                  contentStyle={TOOLTIP_STYLE}
+                  contentStyle={tooltipStyle}
                 />
                 <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
                 <ReferenceLine
@@ -326,14 +318,14 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
                     { x: 0, y: 0 },
                     { x: 1, y: 1 },
                   ]}
-                  stroke="#d0d5dd"
+                  stroke="rgba(255,255,255,0.22)"
                   strokeDasharray="4 4"
                 />
                 <Line
                   type="monotone"
                   dataKey="lr"
                   name={`Logistic Regression (${metrics.rocCurves["Logistic Regression"]?.auc.toFixed(3)})`}
-                  stroke="#059669"
+                  stroke="#62dde0"
                   strokeWidth={2.5}
                   dot={false}
                 />
@@ -341,16 +333,17 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
                   type="monotone"
                   dataKey="rf"
                   name={`Random Forest (${metrics.rocCurves["Random Forest"]?.auc.toFixed(3)})`}
-                  stroke="#334155"
-                  strokeWidth={2}
+                  stroke="#a0f0ec"
+                  strokeWidth={1.8}
+                  strokeOpacity={0.6}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="dt"
                   name={`Decision Tree (${metrics.rocCurves["Decision Tree"]?.auc.toFixed(3)})`}
-                  stroke="#cbd5e1"
-                  strokeWidth={1.8}
+                  stroke="rgba(255,255,255,0.32)"
+                  strokeWidth={1.6}
                   dot={false}
                 />
               </LineChart>
@@ -362,11 +355,11 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
       {/* Classification Report & Rationale */}
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="card-surface p-6">
-          <h3 className="text-[14.5px] font-semibold text-[#101828]">
+          <h3 className="text-[14.5px] font-semibold text-[#f3fafa]">
             Classification Report ({metrics.bestModelName})
           </h3>
-          <div className="mt-4 divide-y divide-[#f2f4f7] overflow-hidden rounded-xl border border-[#eaecf0] text-[12.5px]">
-            <div className="grid grid-cols-5 bg-[#f9fafb] px-4 py-2.5 text-[11px] font-semibold tracking-wide text-[#667085] uppercase">
+          <div className="glass-inset mt-4 divide-y divide-white/[0.06] overflow-hidden text-[12.5px]">
+            <div className="grid grid-cols-5 bg-white/[0.04] px-4 py-2.5 text-[10.5px] font-semibold tracking-wider text-[#89a7ac] uppercase">
               <span>Class</span>
               <span className="text-right">Precision</span>
               <span className="text-right">Recall</span>
@@ -374,32 +367,32 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
               <span className="text-right">Support</span>
             </div>
             <div className="grid grid-cols-5 px-4 py-3 tabular-nums">
-              <span className="font-medium text-[#101828]">Retained (0)</span>
-              <span className="text-right font-mono text-[#475467]">
+              <span className="font-medium text-[#f3fafa]">Retained (0)</span>
+              <span className="text-right font-mono text-[#c8dce0]">
                 {formatRatioPct(metrics.classificationReport.noChurn.precision)}
               </span>
-              <span className="text-right font-mono text-[#475467]">
+              <span className="text-right font-mono text-[#c8dce0]">
                 {formatRatioPct(metrics.classificationReport.noChurn.recall)}
               </span>
-              <span className="text-right font-mono text-[#475467]">
+              <span className="text-right font-mono text-[#c8dce0]">
                 {formatRatioPct(metrics.classificationReport.noChurn.f1)}
               </span>
-              <span className="text-right text-[#475467]">
+              <span className="text-right text-[#a4bfc3]">
                 {formatNumber(metrics.classificationReport.noChurn.support)}
               </span>
             </div>
             <div className="grid grid-cols-5 px-4 py-3 tabular-nums">
-              <span className="font-medium text-[#101828]">Churned (1)</span>
-              <span className="text-right font-mono text-[#475467]">
+              <span className="font-medium text-[#f3fafa]">Churned (1)</span>
+              <span className="text-right font-mono text-[#c8dce0]">
                 {formatRatioPct(metrics.classificationReport.churn.precision)}
               </span>
-              <span className="text-right font-mono text-[#475467]">
+              <span className="text-right font-mono text-[#c8dce0]">
                 {formatRatioPct(metrics.classificationReport.churn.recall)}
               </span>
-              <span className="text-right font-mono font-semibold text-emerald-700">
+              <span className="text-right font-mono font-semibold text-[#a0f0ec]">
                 {formatRatioPct(metrics.classificationReport.churn.f1)}
               </span>
-              <span className="text-right text-[#475467]">
+              <span className="text-right text-[#a4bfc3]">
                 {formatNumber(metrics.classificationReport.churn.support)}
               </span>
             </div>
@@ -407,24 +400,25 @@ export function ModelClient({ metrics }: { metrics: ModelMetricsPayload }) {
         </div>
 
         <div className="card-surface flex items-start gap-3.5 p-6">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200/70 bg-emerald-50 text-emerald-700">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#a0f0ec]/25 bg-[#62dde0]/[0.12] text-[#a0f0ec]">
             <Info className="h-4 w-4" />
           </div>
-          <div className="space-y-2 text-[13px] leading-relaxed text-[#475467]">
-            <h3 className="text-[14.5px] font-semibold text-[#101828]">
+          <div className="space-y-2 text-[13px] leading-relaxed text-[#a4bfc3]">
+            <h3 className="text-[14.5px] font-semibold text-[#f3fafa]">
               Why F1 &amp; ROC-AUC drive model selection
             </h3>
             <p>
               With{" "}
-              <strong className="font-semibold text-[#101828]">
+              <strong className="font-semibold text-[#f3fafa]">
                 {metrics.datasetSummary.churnRatePct.toFixed(1)}%
               </strong>{" "}
-              churn prevalence, predicting &ldquo;Retained&rdquo; for every
-              customer would yield 73.5% accuracy while missing every churner.
+              churn prevalence, predicting &ldquo;Retained&rdquo; for everyone
+              gives 73.5% accuracy while catching zero churners.
             </p>
             <p>
-              Logistic Regression outperformed both tree models on F1 (60.5%)
-              and ROC-AUC (84.2%) while offering exact linear interpretability.
+              Logistic Regression outperformed Decision Tree and Random Forest
+              on F1 (60.49%) and ROC-AUC (84.22%) with direct linear
+              interpretability.
             </p>
           </div>
         </div>

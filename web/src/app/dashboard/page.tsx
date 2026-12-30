@@ -1,15 +1,15 @@
 import { AppShell } from "@/components/AppShell";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
-import { sqlInsights } from "@/lib/data";
+import { modelMetrics, sqlInsights } from "@/lib/data";
 
 export const metadata = {
-  title: "Analytics Dashboard",
+  title: "Dashboard",
 };
 
 export default function DashboardPage() {
   return (
     <AppShell>
-      <DashboardClient sqlInsights={sqlInsights} />
+      <DashboardClient sqlInsights={sqlInsights} modelMetrics={modelMetrics} />
     </AppShell>
   );
 }

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s · ChurnIQ",
   },
   description:
-    "Customer churn analytics, real scikit-learn prediction, and SHAP explainability built on the IBM Telco Customer Churn dataset (7,043 records).",
+    "Liquid Glass customer churn analytics, real scikit-learn prediction, and SHAP explainability built on the IBM Telco Customer Churn dataset (7,043 records).",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-[#fafafa] font-sans text-[#101828] antialiased">
+      <body className="ocean-canvas font-sans text-[#f3fafa] antialiased">
         {children}
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -32,6 +32,12 @@ export function CustomersClient() {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<CustomerRecord | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get("q");
+    if (initialQ) setQuery(initialQ);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -96,27 +102,27 @@ export function CustomersClient() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Directory"
-        title="Customer Explorer"
-        description="Search and inspect all 7,043 IBM Telco subscribers with actual churn status and model-predicted risk scores."
+        title="Customers"
+        description="Search, filter, sort, and inspect all 7,043 IBM Telco subscribers with actual churn status and model-predicted risk scores."
         badge={
-          <Badge variant="emerald">
+          <Badge variant="aqua">
             {loading ? "Loading…" : `${formatNumber(filtered.length)} records`}
           </Badge>
         }
       />
 
-      {/* Clean Search & Filter Bar */}
+      {/* Glass Filter Bar */}
       <div className="card-surface p-5">
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label
               htmlFor="c-search"
-              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#89a7ac]"
             >
               Search Customer ID
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#98a2b3]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#78989e]" />
               <input
                 id="c-search"
                 type="search"
@@ -134,7 +140,7 @@ export function CustomersClient() {
           <div>
             <label
               htmlFor="c-contract"
-              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#89a7ac]"
             >
               Contract Type
             </label>
@@ -157,7 +163,7 @@ export function CustomersClient() {
           <div>
             <label
               htmlFor="c-churn"
-              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#89a7ac]"
             >
               Actual Status
             </label>
@@ -179,7 +185,7 @@ export function CustomersClient() {
           <div>
             <label
               htmlFor="c-risk"
-              className="mb-1.5 block text-[11.5px] font-medium text-[#667085]"
+              className="mb-1.5 block text-[11.5px] font-medium text-[#89a7ac]"
             >
               Predicted Risk
             </label>
@@ -201,7 +207,7 @@ export function CustomersClient() {
         </div>
       </div>
 
-      {/* Data Table */}
+      {/* Glass Table */}
       {error ? (
         <EmptyState
           icon={AlertTriangle}
@@ -209,12 +215,12 @@ export function CustomersClient() {
           description={error}
         />
       ) : loading ? (
-        <div className="card-surface h-96 animate-pulse bg-[#f4f5f7]" />
+        <div className="card-surface h-96 animate-pulse" />
       ) : pageRows.length === 0 ? (
         <EmptyState
           icon={Users}
           title="No matching customers"
-          description="Try clearing your search term or widening the selected filters."
+          description="Clear your search query or widen the selected filters."
         />
       ) : (
         <div className="card-surface overflow-hidden">
@@ -226,13 +232,13 @@ export function CustomersClient() {
           >
             <table className="responsive-table stack-mobile text-[13.5px]">
               <thead>
-                <tr className="border-b border-[#eaecf0] text-left text-[11px] font-semibold tracking-[0.06em] text-[#667085] uppercase">
+                <tr className="border-b border-white/[0.1] text-left text-[11px] font-semibold tracking-[0.07em] text-[#89a7ac] uppercase">
                   <th className="px-5 py-3.5">Customer ID</th>
                   <th className="px-5 py-3.5">
                     <button
                       type="button"
                       onClick={() => toggleSort("tenure")}
-                      className="inline-flex items-center gap-1 hover:text-[#101828]"
+                      className="inline-flex items-center gap-1 hover:text-[#f3fafa]"
                     >
                       Tenure
                       <ArrowUpDown className="h-3 w-3" />
@@ -243,18 +249,18 @@ export function CustomersClient() {
                     <button
                       type="button"
                       onClick={() => toggleSort("monthly")}
-                      className="inline-flex items-center gap-1 hover:text-[#101828]"
+                      className="inline-flex items-center gap-1 hover:text-[#f3fafa]"
                     >
                       Monthly
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-5 py-3.5">Actual Status</th>
+                  <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => toggleSort("prob")}
-                      className="inline-flex items-center gap-1 hover:text-[#101828]"
+                      className="inline-flex items-center gap-1 hover:text-[#f3fafa]"
                     >
                       Churn Prob.
                       <ArrowUpDown className="h-3 w-3" />
@@ -264,46 +270,46 @@ export function CustomersClient() {
                   <th className="px-5 py-3.5 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f2f4f7]">
+              <tbody className="divide-y divide-white/[0.06]">
                 {pageRows.map((c) => {
                   const barTone =
                     c.risk === "High"
-                      ? "bg-rose-500"
+                      ? "bg-gradient-to-r from-rose-400/75 to-rose-300"
                       : c.risk === "Medium"
-                      ? "bg-amber-500"
-                      : "bg-emerald-500";
+                      ? "bg-gradient-to-r from-amber-400/75 to-amber-200"
+                      : "bg-gradient-to-r from-[#62dde0]/75 to-[#a0f0ec]";
                   return (
                     <tr
                       key={c.id}
                       onClick={() => setSelected(c)}
-                      className="cursor-pointer transition-colors hover:bg-[#fafafa]"
+                      className="cursor-pointer transition-colors hover:bg-white/[0.045]"
                     >
                       <th
                         scope="row"
                         data-label="Customer ID"
-                        className="px-5 py-3.5 font-mono text-[12.5px] font-semibold text-[#101828]"
+                        className="px-5 py-3.5 font-mono text-[12.5px] font-semibold text-[#f3fafa]"
                       >
                         {c.id}
                       </th>
                       <td
                         data-label="Tenure"
-                        className="tabular-nums px-5 py-3.5 text-[#475467]"
+                        className="tabular-nums px-5 py-3.5 text-[#a4bfc3]"
                       >
                         {c.tenure} mo
                       </td>
                       <td
                         data-label="Contract"
-                        className="px-5 py-3.5 text-[#475467]"
+                        className="px-5 py-3.5 text-[#a4bfc3]"
                       >
                         {c.contract}
                       </td>
                       <td
                         data-label="Monthly"
-                        className="tabular-nums px-5 py-3.5 text-right font-medium text-[#101828]"
+                        className="tabular-nums px-5 py-3.5 text-right font-medium text-[#f3fafa]"
                       >
                         {formatCurrency(c.monthly)}
                       </td>
-                      <td data-label="Actual Status" className="px-5 py-3.5">
+                      <td data-label="Status" className="px-5 py-3.5">
                         <Badge variant={c.churn === "Yes" ? "high" : "low"}>
                           {c.churn === "Yes" ? "Churned" : "Retained"}
                         </Badge>
@@ -313,13 +319,13 @@ export function CustomersClient() {
                         className="tabular-nums px-5 py-3.5 text-right"
                       >
                         <div className="inline-flex items-center gap-2.5">
-                          <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[#f2f4f7] sm:inline-block">
+                          <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-white/[0.1] sm:inline-block">
                             <span
                               className={`block h-full rounded-full ${barTone}`}
                               style={{ width: `${Math.round(c.prob * 100)}%` }}
                             />
                           </span>
-                          <span className="font-mono text-[12px] font-semibold text-[#101828]">
+                          <span className="font-mono text-[12px] font-semibold text-[#f3fafa]">
                             {formatRatioPct(c.prob)}
                           </span>
                         </div>
@@ -334,9 +340,9 @@ export function CustomersClient() {
                             e.stopPropagation();
                             setSelected(c);
                           }}
-                          className="text-[12.5px] font-medium text-emerald-700 hover:text-emerald-800"
+                          className="text-[12.5px] font-medium text-[#62dde0] hover:text-[#a0f0ec]"
                         >
-                          View
+                          Inspect
                         </button>
                       </td>
                     </tr>
@@ -346,16 +352,16 @@ export function CustomersClient() {
             </table>
           </div>
 
-          {/* Pagination Footer */}
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eaecf0] bg-[#f9fafb] px-5 py-3.5 text-[12.5px] text-[#667085] sm:flex-row">
+          {/* Glass Pagination */}
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.1] bg-white/[0.03] px-5 py-3.5 text-[12.5px] text-[#9bb4b8] sm:flex-row">
             <p className="tabular-nums">
               Showing{" "}
-              <span className="font-semibold text-[#101828]">
+              <span className="font-semibold text-[#f3fafa]">
                 {(safePage - 1) * PAGE_SIZE + 1}–
                 {Math.min(safePage * PAGE_SIZE, filtered.length)}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-[#101828]">
+              <span className="font-semibold text-[#f3fafa]">
                 {formatNumber(filtered.length)}
               </span>
             </p>
@@ -364,19 +370,19 @@ export function CustomersClient() {
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="btn-secondary px-3 py-1.5 text-[12px]"
+                className="btn-secondary px-3.5 py-1.5 text-[12px]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Prev
               </button>
-              <span className="tabular-nums px-2.5 text-[12px] font-medium text-[#344054]">
+              <span className="tabular-nums px-2.5 text-[12px] font-medium text-[#d1e5e7]">
                 {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="btn-secondary px-3 py-1.5 text-[12px]"
+                className="btn-secondary px-3.5 py-1.5 text-[12px]"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -386,7 +392,7 @@ export function CustomersClient() {
         </div>
       )}
 
-      {/* Slide-over Detail Drawer */}
+      {/* Floating Glass Detail Modal Drawer */}
       {selected && selectedExplanation && (
         <div
           className="fixed inset-0 z-50 flex justify-end"
@@ -395,16 +401,16 @@ export function CustomersClient() {
           aria-label={`Details for customer ${selected.id}`}
         >
           <div
-            className="fixed inset-0 bg-[#101828]/25 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#040d10]/60 backdrop-blur-sm"
             onClick={() => setSelected(null)}
           />
-          <div className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-[#eaecf0] bg-white shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#eaecf0] bg-white/95 px-6 py-4 backdrop-blur-md">
+          <div className="glass-chrome relative m-3 flex h-[calc(100%-1.5rem)] w-full max-w-md flex-col overflow-y-auto rounded-[24px]">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/[0.1] bg-[#082227]/75 px-6 py-4 backdrop-blur-xl">
               <div>
-                <p className="text-[10.5px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
+                <p className="text-[10.5px] font-semibold tracking-[0.1em] text-[#78989e] uppercase">
                   Customer Profile
                 </p>
-                <h2 className="mt-0.5 font-mono text-[17px] font-semibold text-[#101828]">
+                <h2 className="mt-0.5 font-mono text-[17px] font-semibold text-[#f3fafa]">
                   {selected.id}
                 </h2>
               </div>
@@ -412,24 +418,24 @@ export function CustomersClient() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close customer details"
-                className="rounded-lg p-1.5 text-[#667085] hover:bg-[#f4f5f7] hover:text-[#101828]"
+                className="rounded-xl border border-white/[0.14] bg-white/[0.06] p-1.5 text-[#b4cdd1] hover:bg-white/[0.12] hover:text-[#f3fafa]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4.5 w-4.5" />
               </button>
             </div>
 
             <div className="space-y-6 p-6">
-              <div className="flex items-center justify-between rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-4">
+              <div className="glass-inset flex items-center justify-between p-4">
                 <div>
-                  <p className="text-[11.5px] text-[#667085]">
+                  <p className="text-[11.5px] text-[#89a7ac]">
                     Predicted Churn Probability
                   </p>
-                  <p className="tabular-nums mt-0.5 text-[28px] font-semibold tracking-[-0.03em] text-[#101828]">
+                  <p className="tabular-nums mt-0.5 text-[30px] font-semibold tracking-[-0.03em] text-[#f3fafa]">
                     {formatRatioPct(selectedExplanation.probability)}
                   </p>
-                  <p className="mt-0.5 text-[12px] text-[#667085]">
+                  <p className="mt-0.5 text-[12px] text-[#9bb4b8]">
                     Actual:{" "}
-                    <span className="font-semibold text-[#101828]">
+                    <span className="font-semibold text-[#f3fafa]">
                       {selected.churn === "Yes" ? "Churned" : "Retained"}
                     </span>
                   </p>
@@ -438,10 +444,10 @@ export function CustomersClient() {
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
+                <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#78989e] uppercase">
                   Account Details
                 </h3>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-[#eaecf0] p-4 text-[12.5px]">
+                <dl className="glass-inset grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-[12.5px]">
                   {[
                     ["Gender", selected.gender],
                     ["Senior Citizen", selected.senior ? "Yes" : "No"],
@@ -459,15 +465,15 @@ export function CustomersClient() {
                     ["Phone Service", selected.phone],
                   ].map(([k, v]) => (
                     <div key={k}>
-                      <dt className="text-[11px] text-[#667085]">{k}</dt>
-                      <dd className="mt-0.5 font-medium text-[#101828]">{v}</dd>
+                      <dt className="text-[11px] text-[#78989e]">{k}</dt>
+                      <dd className="mt-0.5 font-medium text-[#f3fafa]">{v}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
 
               <div>
-                <h3 className="mb-3 text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
+                <h3 className="mb-3 text-[11px] font-semibold tracking-[0.1em] text-[#78989e] uppercase">
                   Top Feature Contributions (Log-Odds)
                 </h3>
                 <div className="space-y-2.5">
@@ -477,22 +483,22 @@ export function CustomersClient() {
                     return (
                       <div key={c.feature} className="text-[12px]">
                         <div className="mb-1 flex justify-between gap-2">
-                          <span className="truncate font-medium text-[#344054]">
+                          <span className="truncate font-medium text-[#d1e5e7]">
                             {c.label}
                           </span>
                           <span
                             className={`tabular-nums font-mono text-[11px] font-semibold ${
-                              isRisk ? "text-rose-600" : "text-emerald-700"
+                              isRisk ? "text-rose-300" : "text-[#62dde0]"
                             }`}
                           >
                             {isRisk ? "+" : ""}
                             {c.contributionLogOdds.toFixed(3)}
                           </span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-[#f2f4f7]">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                           <div
                             className={`h-full rounded-full ${
-                              isRisk ? "bg-rose-500" : "bg-emerald-500"
+                              isRisk ? "bg-rose-400" : "bg-[#62dde0]"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -504,17 +510,14 @@ export function CustomersClient() {
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.07em] text-[#98a2b3] uppercase">
-                  Retention Playbook
+                <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#78989e] uppercase">
+                  Retention Actions
                 </h3>
                 <div className="space-y-2.5">
                   {selectedExplanation.recommendations.slice(0, 3).map((r, i) => (
-                    <div
-                      key={i}
-                      className="rounded-xl border border-[#eaecf0] bg-[#f9fafb] p-3.5 text-[12px]"
-                    >
-                      <p className="font-semibold text-[#101828]">{r.title}</p>
-                      <p className="mt-1 leading-relaxed text-[#667085]">
+                    <div key={i} className="glass-inset p-3.5 text-[12px]">
+                      <p className="font-semibold text-[#f3fafa]">{r.title}</p>
+                      <p className="mt-1 leading-relaxed text-[#9bb4b8]">
                         {r.action}
                       </p>
                     </div>
